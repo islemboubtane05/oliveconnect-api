@@ -1,19 +1,108 @@
-### OliveConnect API — REST client requests (IntelliJ / VS Code REST Client)
+### OliveConnect API — REST Client Scenario (IntelliJ / VS Code REST Client)
 @host = http://localhost:8092
+@adminToken = replace-with-admin-jwt
+@farmerToken = replace-with-farmer-jwt
+@rcToken = replace-with-rc-jwt
+@chefToken = replace-with-chef-jwt
+@pressoirToken = replace-with-pressoir-jwt
 
-### Health
+### 1. Health
 GET {{host}}/api/health
 
-### Register (creates AGRICULTEUR, status EN_ATTENTE once Step 3 is done)
+### 2. Public Map (F4)
+GET {{host}}/api/public/vergers?zone=Sfax%20Nord
+GET {{host}}/api/public/vergers/near?lng=10.7601&lat=34.7405&radiusKm=15
+
+### 3. Register Farmer (creates AGRICULTEUR, statut EN_ATTENTE)
 POST {{host}}/api/auth/register
 Content-Type: application/json
 
 { "nomComplet": "Test Farmer", "email": "farmer@test.tn", "motDePasse": "Password123!" }
 
-### Login
+### 4. Admin Login (seeded USR_ADMIN_01)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@olive.tn", "motDePasse": "Password123!" }
+
+### 5. Admin Activate Farmer
+PATCH {{host}}/api/admin/utilisateurs/USER_ID/statut
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "statutCompte": "ACTIF" }
+
+### 6. Farmer Login & Profile
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
 { "email": "ahmed@olive.tn", "motDePasse": "Password123!" }
 
-# More requests are added by the agent at each step.
+GET {{host}}/api/users/me
+Authorization: Bearer {{farmerToken}}
+
+### 7. Create Verger & Report Maturity
+POST {{host}}/api/vergers
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{ "nom": "Verger Zitouna", "zone": "Sfax Nord", "variete": "Chemlali", "longitude": 10.76, "latitude": 34.74 }
+
+POST {{host}}/api/vergers/V1/maturite
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{ "indice": "OPTIMALE" }
+
+### 8. Create & Validate Declaration
+POST {{host}}/api/declarations
+Authorization: Bearer {{farmerToken}}
+Content-Type: application/json
+
+{ "vergerId": "V1", "type": "URGENTE", "quantiteEstimee": 800 }
+
+POST {{host}}/api/declarations/D1/valider
+Authorization: Bearer {{rcToken}}
+
+### 9. Create, Start, Progress & Finish Tournee
+POST {{host}}/api/tournees
+Authorization: Bearer {{rcToken}}
+Content-Type: application/json
+
+{
+  "dateDebut": "2023-11-28T08:00:00Z",
+  "vergerId": "V1",
+  "chefEquipeId": "USR_CE_01",
+  "ressourceIds": ["BENNE_1", "TRACTEUR_1"],
+  "declarationIds": ["D1"]
+}
+
+POST {{host}}/api/tournees/T1/demarrer
+Authorization: Bearer {{chefToken}}
+
+PATCH {{host}}/api/tournees/T1/avancement
+Authorization: Bearer {{chefToken}}
+Content-Type: application/json
+
+{ "quantiteRecolteeKg": 920 }
+
+POST {{host}}/api/tournees/T1/terminer
+Authorization: Bearer {{chefToken}}
+
+### 10. Pressoir Reception & Capacity
+GET {{host}}/api/pressoir/capacite
+Authorization: Bearer {{pressoirToken}}
+
+POST {{host}}/api/pressoir/receptions
+Authorization: Bearer {{pressoirToken}}
+Content-Type: application/json
+
+{ "tourneeId": "T1", "poidsTotalKg": 920, "qualite": "EXTRA_VIRGIN" }
+
+### 11. KPIs Dashboard (F5)
+GET {{host}}/api/kpis/summary?periode=2023-11
+Authorization: Bearer {{rcToken}}
+
+### 12. Admin External Import
+POST {{host}}/api/admin/import
+Authorization: Bearer {{adminToken}}

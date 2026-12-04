@@ -15,8 +15,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 10 — Pressoir receptions — commit: `aabdb11` — `PressoirController`/`Service` (`findAndModify` atomic capacity decrement, duplicate & capacity guards)
 - [x] Step 11 — KPIs / dashboard (F5) — commit: `32a1ffb` — `KpiController`/`Service` (`MongoTemplate` aggregations + summary)
 - [x] Step 12 — Optional KPI cache — commit: `32a1ffb` — `POST /api/kpis/cache` upserts computed KPIs in `kpis`
-- [x] Step 13 — Simulated external import — commit: (pending) — `ExternalImportService` (`@Scheduled` + `POST /api/admin/import`, Bean Validation conformity check)
-- [ ] Step 14 — Wrap-up (README, report notes) — commit: —
+- [x] Step 13 — Simulated external import — commit: `4302a64` — `ExternalImportService` (`@Scheduled` + `POST /api/admin/import`, Bean Validation conformity check)
+- [x] Step 14 — Wrap-up (README, report notes) — commit: (pending) — Updated `README.md`, `requests.http`, `docs/DECISIONS.md`, `docs/REPORT_NOTES.md`, `./mvnw clean test` green
 
 ## Already done before Step 0
 - Project setup + Docker Compose (local Mongo), health check — `516b869`
