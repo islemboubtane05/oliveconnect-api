@@ -4,8 +4,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 
 - [x] Step 0 — Baseline, tracking, Atlas-ready Mongo config, test guard — commit: `1425af4` — Atlas-ready `MONGODB_URI` fallback, `oliveconnect_test` config + Atlas guard, `README.md` stub, health & guard tests passing
 - [x] Step 1 — Global exception handling — commit: `9efb00d` — `ApiError`, custom exceptions, `GlobalExceptionHandler`, `AuthService` duplicate email -> 409
-- [x] Step 2 — JWT filter & method security — commit: (pending) — `JwtAuthFilter`, 401/403 JSON handlers, `@EnableMethodSecurity`, `GET /api/users/me`
-- [ ] Step 3 — User model alignment, profiles, admin accounts — commit: —
+- [x] Step 2 — JWT filter & method security — commit: `78eda18` — `JwtAuthFilter`, 401/403 JSON handlers, `@EnableMethodSecurity`, `GET /api/users/me`
+- [x] Step 3 — User model alignment, profiles, admin accounts — commit: (pending) — `Role`/`StatutCompte`, `motDePasseHash`, profiles, `CurrentUserService`, `/api/admin/utilisateurs`
 - [ ] Step 4 — Seed loader + entities/indexes — commit: —
 - [ ] Step 5 — Vergers & public map (F4) — commit: —
 - [ ] Step 6 — Declarations (F1) — commit: —

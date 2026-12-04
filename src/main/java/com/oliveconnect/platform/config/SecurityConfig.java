@@ -42,8 +42,8 @@ public class SecurityConfig {
         return username -> utilisateurRepository.findByEmail(username)
                 .map(utilisateur -> org.springframework.security.core.userdetails.User.builder()
                         .username(utilisateur.getEmail())
-                        .password(utilisateur.getMotDePasse())
-                        .authorities(utilisateur.getRole())
+                        .password(utilisateur.getMotDePasseHash())
+                        .authorities("ROLE_" + utilisateur.getRole().name())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
     }

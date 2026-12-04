@@ -1,6 +1,11 @@
 package com.oliveconnect.platform.security;
 
+import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.enums.StatutCompte;
 import com.oliveconnect.platform.model.Utilisateur;
+import com.oliveconnect.platform.repository.AdministrateurRepository;
+import com.oliveconnect.platform.repository.ProfilAgriculteurRepository;
+import com.oliveconnect.platform.repository.ProfilResponsableRepository;
 import com.oliveconnect.platform.repository.UtilisateurRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +53,15 @@ class JwtSecurityTest {
     @MockitoBean
     private UtilisateurRepository utilisateurRepository;
 
+    @MockitoBean
+    private ProfilAgriculteurRepository profilAgriculteurRepository;
+
+    @MockitoBean
+    private ProfilResponsableRepository profilResponsableRepository;
+
+    @MockitoBean
+    private AdministrateurRepository administrateurRepository;
+
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -78,11 +92,13 @@ class JwtSecurityTest {
         Utilisateur user = Utilisateur.builder()
                 .id("USR_1")
                 .email("agri@olive.tn")
-                .motDePasse("hash")
+                .motDePasseHash("hash")
                 .nomComplet("Ali")
-                .role("ROLE_AGRICULTEUR")
+                .role(Role.AGRICULTEUR)
+                .statutCompte(StatutCompte.ACTIF)
                 .build();
         when(utilisateurRepository.findByEmail("agri@olive.tn")).thenReturn(Optional.of(user));
+        when(profilAgriculteurRepository.findByUtilisateurId("USR_1")).thenReturn(Optional.empty());
 
         UserDetails details = new User("agri@olive.tn", "hash", Collections.singleton(() -> "ROLE_AGRICULTEUR"));
         String token = jwtService.generateToken(details);
@@ -91,7 +107,7 @@ class JwtSecurityTest {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("agri@olive.tn"))
-                .andExpect(jsonPath("$.role").value("ROLE_AGRICULTEUR"));
+                .andExpect(jsonPath("$.role").value("AGRICULTEUR"));
     }
 
     @Test
@@ -99,9 +115,10 @@ class JwtSecurityTest {
         Utilisateur user = Utilisateur.builder()
                 .id("USR_1")
                 .email("agri@olive.tn")
-                .motDePasse("hash")
+                .motDePasseHash("hash")
                 .nomComplet("Ali")
-                .role("ROLE_AGRICULTEUR")
+                .role(Role.AGRICULTEUR)
+                .statutCompte(StatutCompte.ACTIF)
                 .build();
         when(utilisateurRepository.findByEmail("agri@olive.tn")).thenReturn(Optional.of(user));
 

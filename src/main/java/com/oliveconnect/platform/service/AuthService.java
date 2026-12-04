@@ -3,8 +3,13 @@ package com.oliveconnect.platform.service;
 import com.oliveconnect.platform.dto.AuthResponse;
 import com.oliveconnect.platform.dto.LoginRequest;
 import com.oliveconnect.platform.dto.RegisterRequest;
+import com.oliveconnect.platform.entity.ProfilAgriculteur;
+import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.enums.StatutCompte;
 import com.oliveconnect.platform.exception.ConflictException;
+import com.oliveconnect.platform.exception.ForbiddenException;
 import com.oliveconnect.platform.model.Utilisateur;
+import com.oliveconnect.platform.repository.ProfilAgriculteurRepository;
 import com.oliveconnect.platform.repository.UtilisateurRepository;
 import com.oliveconnect.platform.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -17,17 +22,18 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
     private final UtilisateurRepository utilisateurRepository;
+    private final ProfilAgriculteurRepository profilAgriculteurRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-    // INSCRIPTION
     public String register(RegisterRequest request) {
         if (utilisateurRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new ConflictException("Cet email est déjà utilisé.");
@@ -36,39 +42,46 @@ public class AuthService {
         Utilisateur utilisateur = Utilisateur.builder()
                 .nomComplet(request.getNomComplet())
                 .email(request.getEmail())
-                .motDePasse(passwordEncoder.encode(request.getMotDePasse()))
-                .role(request.getRole())
+                .motDePasseHash(passwordEncoder.encode(request.getMotDePasse()))
+                .role(Role.AGRICULTEUR)
+                .statutCompte(StatutCompte.EN_ATTENTE)
                 .build();
 
-        utilisateurRepository.save(utilisateur);
-        return "Utilisateur enregistré avec succès !";
+        Utilisateur saved = utilisateurRepository.save(utilisateur);
+
+        ProfilAgriculteur profil = ProfilAgriculteur.builder()
+                .utilisateurId(saved.getId())
+                .numeroAdherent("ADH-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+                .region(request.getRegion() != null && !request.getRegion().isBlank() ? request.getRegion() : "Sfax")
+                .build();
+        profilAgriculteurRepository.save(profil);
+
+        return "Utilisateur enregistré avec succès (en attente d'activation) !";
     }
 
-    // CONNEXION
     public AuthResponse login(LoginRequest request) {
-        // 1. Vérifier l'email et le mot de passe via Spring Security
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getMotDePasse())
         );
 
-        // 2. Si on arrive ici, l'authentification est réussie. On récupère l'utilisateur.
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
-        // 3. On crée un UserDetails (utilisé par Spring Security)
+        if (utilisateur.getStatutCompte() != StatutCompte.ACTIF) {
+            throw new ForbiddenException("Compte non actif (" + utilisateur.getStatutCompte() + "). Contactez un administrateur.");
+        }
+
         UserDetails userDetails = new User(
                 utilisateur.getEmail(),
-                utilisateur.getMotDePasse(),
-                Collections.singleton(() -> utilisateur.getRole())
+                utilisateur.getMotDePasseHash(),
+                Collections.singleton(() -> "ROLE_" + utilisateur.getRole().name())
         );
 
-        // 4. On génère le Token JWT
         String jwtToken = jwtService.generateToken(userDetails);
 
-        // 5. On renvoie la réponse
         return AuthResponse.builder()
                 .token(jwtToken)
-                .role(utilisateur.getRole())
+                .role(utilisateur.getRole().name())
                 .nomComplet(utilisateur.getNomComplet())
                 .build();
     }

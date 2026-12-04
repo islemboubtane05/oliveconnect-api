@@ -1,18 +1,18 @@
 package com.oliveconnect.platform.model;
 
+import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.enums.StatutCompte;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-/**
- * Représente un utilisateur dans la base de données.
- * Le champ 'role' permet de différencier les droits (AGRICULTEUR, ADMIN, etc.).
- */
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,12 +22,11 @@ public class Utilisateur {
     @Id
     private String id;
 
-    @Indexed(unique = true) // L'email est unique et indexé pour des connexions rapides
+    @Indexed(unique = true)
     private String email;
 
-    private String motDePasse; // Stocké sous forme hachée (BCrypt)
+    private String motDePasseHash;
     private String nomComplet;
-
-    // Exemples : ROLE_AGRICULTEUR, ROLE_RESPONSABLE_COLLECTE, ROLE_ADMIN
-    private String role;
+    private StatutCompte statutCompte;
+    private Role role;
 }

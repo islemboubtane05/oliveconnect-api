@@ -1,13 +1,16 @@
 package com.oliveconnect.platform.repository;
 
+import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.enums.StatutCompte;
 import com.oliveconnect.platform.model.Utilisateur;
 import org.springframework.data.mongodb.repository.MongoRepository;
-import org.springframework.stereotype.Repository;
+
+import java.util.List;
 import java.util.Optional;
 
-@Repository
 public interface UtilisateurRepository extends MongoRepository<Utilisateur, String> {
-
-    // Spring Data génère automatiquement la requête MongoDB pour chercher par email
     Optional<Utilisateur> findByEmail(String email);
+    List<Utilisateur> findByRole(Role role);
+    List<Utilisateur> findByStatutCompte(StatutCompte statutCompte);
+    List<Utilisateur> findByRoleAndStatutCompte(Role role, StatutCompte statutCompte);
 }

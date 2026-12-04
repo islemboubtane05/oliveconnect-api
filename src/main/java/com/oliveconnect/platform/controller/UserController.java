@@ -1,27 +1,26 @@
 package com.oliveconnect.platform.controller;
 
+import com.oliveconnect.platform.dto.response.UtilisateurResponse;
+import com.oliveconnect.platform.model.Utilisateur;
+import com.oliveconnect.platform.security.CurrentUserService;
+import com.oliveconnect.platform.service.AdminUtilisateurService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
-
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
 
+    private final CurrentUserService currentUserService;
+    private final AdminUtilisateurService adminUtilisateurService;
+
     @GetMapping("/me")
-    public ResponseEntity<Map<String, Object>> me(Authentication authentication) {
-        String role = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .findFirst()
-                .orElse("");
-        return ResponseEntity.ok(Map.of(
-                "email", authentication.getName(),
-                "role", role
-        ));
+    public ResponseEntity<UtilisateurResponse> me() {
+        Utilisateur current = currentUserService.getCurrentUtilisateur();
+        return ResponseEntity.ok(adminUtilisateurService.getMeWithProfile(current));
     }
 }

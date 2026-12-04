@@ -16,6 +16,7 @@ public class RegisterRequest {
     @NotBlank(message = "Le mot de passe est obligatoire")
     private String motDePasse;
 
-    @NotBlank(message = "Le rôle est obligatoire")
+    // Ignored on public registration (always AGRICULTEUR); kept optional for backwards compatibility
     private String role;
+    private String region;
 }
