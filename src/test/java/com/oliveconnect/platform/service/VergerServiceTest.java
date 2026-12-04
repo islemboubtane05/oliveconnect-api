@@ -33,8 +33,9 @@ class VergerServiceTest {
     private final DeclarationCollecteRepository declarationRepo = mock(DeclarationCollecteRepository.class);
     private final CurrentUserService currentUserService = mock(CurrentUserService.class);
     private final MongoTemplate mongoTemplate = mock(MongoTemplate.class);
+    private final NotificationService notificationService = mock(NotificationService.class);
     private final VergerService vergerService =
-            new VergerService(vergerRepository, declarationRepo, currentUserService, mongoTemplate);
+            new VergerService(vergerRepository, declarationRepo, currentUserService, mongoTemplate, notificationService);
 
     @Test
     void listAuthorized_farmer_returnsOnlyOwnVergers() {

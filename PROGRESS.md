@@ -8,8 +8,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 3 — User model alignment, profiles, admin accounts — commit: `b25a158` — `Role`/`StatutCompte`, `motDePasseHash`, profiles, `CurrentUserService`, `/api/admin/utilisateurs`
 - [x] Step 4 — Seed loader + entities/indexes — commit: `cc11327` — All 11 enums, 7 domain entities with indexes/2dsphere, repositories, `SeedDataLoader` (`seed` profile)
 - [x] Step 5 — Vergers & public map (F4) — commit: `d30d91e` — `PublicVergerController` (filters + `$near`), `VergerController` (CRUD + ownership + open declaration guard)
-- [x] Step 6 — Declarations (F1) — commit: (pending) — `DeclarationCollecte` CRUD, state machine, zone queue (`URGENTE` first), `NotificationService`
-- [ ] Step 7 — Maturity report & notifications — commit: —
+- [x] Step 6 — Declarations (F1) — commit: `9f47892` — `DeclarationCollecte` CRUD, state machine, zone queue (`URGENTE` first), `NotificationService`
+- [x] Step 7 — Maturity report & notifications — commit: (pending) — `POST /api/vergers/{id}/maturite`, `/api/notifications` (list, mark read, read-all)
 - [ ] Step 8 — Resources (F3) — commit: —
 - [ ] Step 9 — Tournées — commit: —
 - [ ] Step 10 — Pressoir receptions — commit: —

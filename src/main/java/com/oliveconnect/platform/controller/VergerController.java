@@ -1,5 +1,6 @@
 package com.oliveconnect.platform.controller;
 
+import com.oliveconnect.platform.dto.request.MaturiteReportRequest;
 import com.oliveconnect.platform.dto.request.VergerRequest;
 import com.oliveconnect.platform.dto.response.VergerResponse;
 import com.oliveconnect.platform.service.VergerService;
@@ -48,5 +49,14 @@ public class VergerController {
     public ResponseEntity<Void> delete(@PathVariable String id) {
         vergerService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/maturite")
+    @PreAuthorize("hasAnyRole('AGRICULTEUR', 'CHEF_EQUIPE')")
+    public ResponseEntity<VergerResponse> reportMaturite(
+            @PathVariable String id,
+            @Valid @RequestBody MaturiteReportRequest request
+    ) {
+        return ResponseEntity.ok(vergerService.reportMaturite(id, request));
     }
 }

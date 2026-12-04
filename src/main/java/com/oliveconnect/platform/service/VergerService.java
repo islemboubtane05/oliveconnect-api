@@ -1,5 +1,6 @@
 package com.oliveconnect.platform.service;
 
+import com.oliveconnect.platform.dto.request.MaturiteReportRequest;
 import com.oliveconnect.platform.dto.request.VergerRequest;
 import com.oliveconnect.platform.dto.response.PublicVergerResponse;
 import com.oliveconnect.platform.dto.response.VergerResponse;
@@ -9,6 +10,7 @@ import com.oliveconnect.platform.entity.enums.IndiceMaturite;
 import com.oliveconnect.platform.entity.enums.Role;
 import com.oliveconnect.platform.entity.enums.StatutDeclaration;
 import com.oliveconnect.platform.entity.enums.StatutRecolte;
+import com.oliveconnect.platform.entity.enums.TypeNotification;
 import com.oliveconnect.platform.exception.ConflictException;
 import com.oliveconnect.platform.exception.ForbiddenException;
 import com.oliveconnect.platform.exception.ResourceNotFoundException;
@@ -43,6 +45,7 @@ public class VergerService {
     private final DeclarationCollecteRepository declarationCollecteRepository;
     private final CurrentUserService currentUserService;
     private final MongoTemplate mongoTemplate;
+    private final NotificationService notificationService;
 
     public List<PublicVergerResponse> listPublic(
             String zone,
@@ -133,6 +136,38 @@ public class VergerService {
             throw new ConflictException("Impossible de supprimer le verger: une déclaration ouverte existe.");
         }
         vergerRepository.delete(verger);
+    }
+
+    public VergerResponse reportMaturite(String id, MaturiteReportRequest request) {
+        Verger verger = findOrThrow(id);
+        Utilisateur current = currentUserService.getCurrentUtilisateur();
+        if (current.getRole() == Role.AGRICULTEUR) {
+            checkOwnerAccess(verger);
+        }
+
+        verger.setDerniereMaturite(Verger.DerniereMaturite.builder()
+                .indice(request.getIndice())
+                .dateSignalement(java.time.Instant.now())
+                .build());
+
+        if (request.getIndice() == IndiceMaturite.OPTIMALE
+                && verger.getStatutRecolte() == StatutRecolte.EN_PRODUCTION) {
+            verger.setStatutRecolte(StatutRecolte.PRET_A_RECOLTER);
+        }
+
+        Verger saved = vergerRepository.save(verger);
+        String msg = "Maturité " + request.getIndice() + " signalée pour " + verger.getNom();
+        if (request.getProbleme() != null && !request.getProbleme().isBlank()) {
+            msg += " — Problème: " + request.getProbleme();
+        }
+        notificationService.notifyZoneResponsablesCollecte(
+                verger.getZone(),
+                TypeNotification.MATURITE_SIGNALEE,
+                msg,
+                "VERGER",
+                verger.getId()
+        );
+        return VergerMapper.toResponse(saved);
     }
 
     private Verger findOrThrow(String id) {
