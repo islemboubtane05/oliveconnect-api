@@ -1,0 +1,29 @@
+[{
+  "_id": "D1",
+  "verger": {
+    "id": "V1",
+    "nom": "Verger El Baraka",
+    "zone": "Sfax Nord"
+  },
+  "agriculteur": {
+    "id": "AGRI_001",
+    "numero": "2026001"
+  },
+  "type": "URGENTE",
+  "quantiteEstimee": 800,
+  "statutActuel": "VALIDEE",
+  "historiqueStatuts": [
+    {
+      "statut": "SOUMISE",
+      "date": {
+        "$date": "2023-11-27T08:00:00.000Z"
+      }
+    },
+    {
+      "statut": "VALIDEE",
+      "date": {
+        "$date": "2023-11-27T10:30:00.000Z"
+      }
+    }
+  ]
+}]

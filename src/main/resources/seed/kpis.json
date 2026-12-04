@@ -1,0 +1,36 @@
+[{
+  "_id": "KPI_V1_NOV_2023",
+  "periode": "2023-11",
+  "typeKPI": "RENDEMENT",
+  "verger": {
+    "id": "V1",
+    "nom": "Verger El Baraka"
+  },
+  "zone": "Sfax Nord",
+  "valeur": 850.5,
+  "unite": "kg/ha"
+},
+{
+  "_id": "KPI_V1_DELAI_NOV",
+  "periode": "2023-11",
+  "typeKPI": "DELAI_COLLECTE",
+  "verger": {
+    "id": "V1",
+    "nom": "Verger El Baraka"
+  },
+  "zone": "Sfax Nord",
+  "valeur": 2.5,
+  "unite": "jours"
+},
+{
+  "_id": "KPI_V1_REMPLISSAGE_NOV",
+  "periode": "2023-11",
+  "typeKPI": "TAUX_REMPLISSAGE",
+  "verger": {
+    "id": "V1",
+    "nom": "Verger El Baraka"
+  },
+  "zone": "Sfax Nord",
+  "valeur": 92,
+  "unite": "%"
+}]

@@ -1,0 +1,23 @@
+[{
+  "_id": "BENNE_1",
+  "type": "BENNE",
+  "nom": "Benne 10T",
+  "capacite": 1000,
+  "statut": "DISPONIBLE",
+  "gestionnaireId": "USR_LOG_01",
+  "nomEntrepot": "Entrepôt Central Sfax"
+},
+{
+  "_id": "TRACTEUR_1",
+  "type": "TRACTEUR",
+  "nom": "John Deere",
+  "statut": "DISPONIBLE",
+  "gestionnaireId": "USR_LOG_01",
+  "nomEntrepot": "Entrepôt Central Sfax"
+},
+{
+  "_id": "OUVRIER_1",
+  "type": "OUVRIER",
+  "nom": "Mohamed",
+  "statut": "DISPONIBLE"
+}]

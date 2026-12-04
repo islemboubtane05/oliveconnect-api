@@ -1,0 +1,19 @@
+### OliveConnect API — REST client requests (IntelliJ / VS Code REST Client)
+@host = http://localhost:8092
+
+### Health
+GET {{host}}/api/health
+
+### Register (creates AGRICULTEUR, status EN_ATTENTE once Step 3 is done)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "nomComplet": "Test Farmer", "email": "farmer@test.tn", "motDePasse": "Password123!" }
+
+### Login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "ahmed@olive.tn", "motDePasse": "Password123!" }
+
+# More requests are added by the agent at each step.

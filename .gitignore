@@ -4,6 +4,12 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Environment & Secrets ###
+.env
+.env.*
+!.env.example
+oliveconnect-kit/
+
 ### STS ###
 .apt_generated
 .classpath

@@ -1,0 +1,42 @@
+[{
+  "_id": "USR_AGRI_01",
+  "nomComplet": "Ahmed Ben Ali",
+  "email": "ahmed@olive.tn",
+  "motDePasseHash": "h1",
+  "statutCompte": "ACTIF"
+},
+{
+  "_id": "USR_RC_01",
+  "nomComplet": "Sami Responsable",
+  "email": "sami@coop.tn",
+  "motDePasseHash": "h2",
+  "statutCompte": "ACTIF"
+},
+{
+  "_id": "USR_LOG_01",
+  "nomComplet": "Karim Logistique",
+  "email": "karim@coop.tn",
+  "motDePasseHash": "h3",
+  "statutCompte": "ACTIF"
+},
+{
+  "_id": "USR_CE_01",
+  "nomComplet": "Ali Chef Equipe",
+  "email": "ali@coop.tn",
+  "motDePasseHash": "h4",
+  "statutCompte": "ACTIF"
+},
+{
+  "_id": "USR_PRE_01",
+  "nomComplet": "Moez Pressoir",
+  "email": "moez@coop.tn",
+  "motDePasseHash": "h5",
+  "statutCompte": "ACTIF"
+},
+{
+  "_id": "USR_ADMIN_01",
+  "nomComplet": "Super Admin",
+  "email": "admin@coop.tn",
+  "motDePasseHash": "h6",
+  "statutCompte": "ACTIF"
+}]

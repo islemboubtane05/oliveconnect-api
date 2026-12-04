@@ -1,0 +1,23 @@
+# OliveConnect — Progress
+
+Update after every step: tick the box, add the commit hash and one line of notes.
+
+- [x] Step 0 — Baseline, tracking, Atlas-ready Mongo config, test guard — commit: (pending) — Atlas-ready `MONGODB_URI` fallback, `oliveconnect_test` config + Atlas guard, `README.md` stub, health & guard tests passing
+- [ ] Step 1 — Global exception handling — commit: —
+- [ ] Step 2 — JWT filter & method security — commit: —
+- [ ] Step 3 — User model alignment, profiles, admin accounts — commit: —
+- [ ] Step 4 — Seed loader + entities/indexes — commit: —
+- [ ] Step 5 — Vergers & public map (F4) — commit: —
+- [ ] Step 6 — Declarations (F1) — commit: —
+- [ ] Step 7 — Maturity report & notifications — commit: —
+- [ ] Step 8 — Resources (F3) — commit: —
+- [ ] Step 9 — Tournées — commit: —
+- [ ] Step 10 — Pressoir receptions — commit: —
+- [ ] Step 11 — KPIs / dashboard (F5) — commit: —
+- [ ] Step 12 — Optional KPI cache — commit: —
+- [ ] Step 13 — Simulated external import — commit: —
+- [ ] Step 14 — Wrap-up (README, report notes) — commit: —
+
+## Already done before Step 0
+- Project setup + Docker Compose (local Mongo), health check — `516b869`
+- MongoDB + JWT auth (register/login) — `6d2cf61`

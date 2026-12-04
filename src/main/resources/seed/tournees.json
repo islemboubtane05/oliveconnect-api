@@ -1,0 +1,30 @@
+[{
+  "_id": "T1",
+  "dateDebut": {
+    "$date": "2023-11-28T08:00:00.000Z"
+  },
+  "statut": "PLANIFIEE",
+  "chefEquipe": {
+    "id": "USR_CE_01",
+    "nom": "Ali"
+  },
+  "vergerConcerne": {
+    "id": "V1",
+    "nom": "Verger El Baraka"
+  },
+  "ressources": [
+    {
+      "ressourceId": "BENNE_1",
+      "type": "BENNE",
+      "nom": "Benne 10T",
+      "capacite": 1000
+    },
+    {
+      "ressourceId": "TRACTEUR_1",
+      "type": "TRACTEUR",
+      "nom": "John Deere"
+    }
+  ],
+  "chefEquipeId": "USR_CE_01",
+  "responsableCollecteId": "USR_RC_01"
+}]

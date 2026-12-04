@@ -1,0 +1,37 @@
+[{
+  "_id": "RESP_RC_01",
+  "utilisateurId": "USR_RC_01",
+  "role": "RESPONSABLE_COLLECTE",
+  "zoneAffectee": "Sfax Nord",
+  "demandesEnAttente": 5
+},
+{
+  "_id": "RESP_CE_01",
+  "utilisateurId": "USR_CE_01",
+  "role": "CHEF_EQUIPE",
+  "zoneAffectee": "Sfax Nord",
+  "tourneeEnCours": "T1"
+},
+{
+  "_id": "RESP_PRE_01",
+  "utilisateurId": "USR_PRE_01",
+  "role": "RESPONSABLE_PRESSOIR",
+  "pressoirId": "PRESSOIR_CENTRAL",
+  "capaciteDisponible": 5000
+},
+{
+  "_id": "RESP_LOG_01",
+  "utilisateurId": "USR_LOG_01",
+  "role": "RESPONSABLE_LOGISTIQUE",
+  "zoneAffectee": "Sfax",
+  "entrepotPrincipal": {
+    "nom": "Entrepôt Central Sfax",
+    "localisation": {
+      "type": "Point",
+      "coordinates": [
+        10.76,
+        34.74
+      ]
+    }
+  }
+}]

@@ -1,0 +1,9 @@
+[{
+  "_id": "ADMIN_001",
+  "utilisateurId": "USR_ADMIN_01",
+  "niveauAdmin": "SUPER_ADMIN",
+  "permissions": [
+    "GERER_COMPTES",
+    "SUPERVISER_SERVEUR"
+  ]
+}]

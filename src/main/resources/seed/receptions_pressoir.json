@@ -1,0 +1,10 @@
+[{
+  "_id": "REC_1",
+  "tourneeId": "T1",
+  "vergerNom": "Verger El Baraka",
+  "poidsTotalKg": 1200,
+  "qualite": "EXTRA_VIRGIN",
+  "dateReception": {
+    "$date": "2023-11-28T16:00:00.000Z"
+  }
+}]
