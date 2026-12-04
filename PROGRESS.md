@@ -7,8 +7,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 2 — JWT filter & method security — commit: `78eda18` — `JwtAuthFilter`, 401/403 JSON handlers, `@EnableMethodSecurity`, `GET /api/users/me`
 - [x] Step 3 — User model alignment, profiles, admin accounts — commit: `b25a158` — `Role`/`StatutCompte`, `motDePasseHash`, profiles, `CurrentUserService`, `/api/admin/utilisateurs`
 - [x] Step 4 — Seed loader + entities/indexes — commit: `cc11327` — All 11 enums, 7 domain entities with indexes/2dsphere, repositories, `SeedDataLoader` (`seed` profile)
-- [x] Step 5 — Vergers & public map (F4) — commit: (pending) — `PublicVergerController` (filters + `$near`), `VergerController` (CRUD + ownership + open declaration guard)
-- [ ] Step 6 — Declarations (F1) — commit: —
+- [x] Step 5 — Vergers & public map (F4) — commit: `d30d91e` — `PublicVergerController` (filters + `$near`), `VergerController` (CRUD + ownership + open declaration guard)
+- [x] Step 6 — Declarations (F1) — commit: (pending) — `DeclarationCollecte` CRUD, state machine, zone queue (`URGENTE` first), `NotificationService`
 - [ ] Step 7 — Maturity report & notifications — commit: —
 - [ ] Step 8 — Resources (F3) — commit: —
 - [ ] Step 9 — Tournées — commit: —
