@@ -10,8 +10,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 5 — Vergers & public map (F4) — commit: `d30d91e` — `PublicVergerController` (filters + `$near`), `VergerController` (CRUD + ownership + open declaration guard)
 - [x] Step 6 — Declarations (F1) — commit: `9f47892` — `DeclarationCollecte` CRUD, state machine, zone queue (`URGENTE` first), `NotificationService`
 - [x] Step 7 — Maturity report & notifications — commit: `7fbf047` — `POST /api/vergers/{id}/maturite`, `/api/notifications` (list, mark read, read-all)
-- [x] Step 8 — Resources (F3) — commit: (pending) — `RessourceController`/`Service`, `BENNE` capacity check, delete guard on `AFFECTEE`, calendar endpoint
-- [ ] Step 9 — Tournées — commit: —
+- [x] Step 8 — Resources (F3) — commit: `6195204` — `RessourceController`/`Service`, `BENNE` capacity check, delete guard on `AFFECTEE`, calendar endpoint
+- [x] Step 9 — Tournées — commit: (pending) — `MongoConfig` (`MongoTransactionManager`), `TourneeController`/`Service` (plan, start, progress, finish, cancel)
 - [ ] Step 10 — Pressoir receptions — commit: —
 - [ ] Step 11 — KPIs / dashboard (F5) — commit: —
 - [ ] Step 12 — Optional KPI cache — commit: —
