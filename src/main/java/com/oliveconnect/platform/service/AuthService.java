@@ -3,6 +3,7 @@ package com.oliveconnect.platform.service;
 import com.oliveconnect.platform.dto.AuthResponse;
 import com.oliveconnect.platform.dto.LoginRequest;
 import com.oliveconnect.platform.dto.RegisterRequest;
+import com.oliveconnect.platform.exception.ConflictException;
 import com.oliveconnect.platform.model.Utilisateur;
 import com.oliveconnect.platform.repository.UtilisateurRepository;
 import com.oliveconnect.platform.security.JwtService;
@@ -29,7 +30,7 @@ public class AuthService {
     // INSCRIPTION
     public String register(RegisterRequest request) {
         if (utilisateurRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Cet email est déjà utilisé.");
+            throw new ConflictException("Cet email est déjà utilisé.");
         }
 
         Utilisateur utilisateur = Utilisateur.builder()
