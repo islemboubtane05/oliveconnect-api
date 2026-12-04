@@ -1,0 +1,22 @@
+{
+  "vergers": [
+    {
+      "id": "V_EXT_1",
+      "nom": "Verger Zitouna",
+      "zone": "Sfax Nord",
+      "variete": "Chemlali",
+      "longitude": 10.77,
+      "latitude": 34.75,
+      "agriculteurId": "AGRI_001"
+    }
+  ],
+  "ressources": [
+    {
+      "id": "BENNE_EXT_1",
+      "type": "BENNE",
+      "nom": "Benne Externe 8T",
+      "capacite": 8000.0,
+      "nomEntrepot": "Entrepôt Central Sfax"
+    }
+  ]
+}
