@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OliveConnect — Notifications</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <h1>Mes Notifications</h1>
+      <button class="btn btn-secondary" onclick="readAll()">Tout marquer comme lu</button>
+    </div>
+    <div id="alertBox" class="alert"></div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Message</th>
+              <th>Date</th>
+              <th>État</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  requireAuth();
+  renderSidebar('notifications.html');
+
+  async function load() {
+    clearAlert('alertBox');
+    try {
+      const page = await apiFetch('/notifications?size=50');
+      const list = page ? (page.content || []) : [];
+      const tbody = document.getElementById('rows');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">Aucune notification.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(n => `<tr>
+        <td>${statusBadge(n.type)}</td>
+        <td>${n.message}</td>
+        <td>${n.dateCreation ? new Date(n.dateCreation).toLocaleString() : '—'}</td>
+        <td>${n.lue ? '<span class="badge badge-ok">Lue</span>' : '<span class="badge badge-warn">Non lue</span>'}</td>
+        <td>${n.lue ? '' : `<button class="btn btn-sm" onclick="markRead('${n.id}')">Marquer lue</button>`}</td>
+      </tr>`).join('');
+    } catch (e) {
+      showAlert('alertBox', e.message, 'error');
+    }
+  }
+
+  async function markRead(id) {
+    try { await apiFetch(`/notifications/${id}/lue`, { method: 'PATCH' }); load(); }
+    catch (e) { showAlert('alertBox', e.message, 'error'); }
+  }
+
+  async function readAll() {
+    try { await apiFetch('/notifications/lire-tout', { method: 'POST' }); load(); }
+    catch (e) { showAlert('alertBox', e.message, 'error'); }
+  }
+
+  load();
+</script>
+</body>
+</html>

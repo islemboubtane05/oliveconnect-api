@@ -18,6 +18,14 @@ export JWT_SECRET="<random-base64-secret-at-least-32-bytes>"
   docker compose up -d
   ```
 
+### 1b. Run Full Stack with Docker (MongoDB + API + Frontend)
+```powershell
+docker compose up --build -d
+```
+- **Frontend**: `http://localhost:3000`
+- **API**: `http://localhost:8092`
+- **MongoDB**: `localhost:27018`
+
 ### 2. Seeding Reference Data (`seed` profile)
 Run once with the `seed` profile to populate empty collections from `src/main/resources/seed/*.json`:
 ```bash

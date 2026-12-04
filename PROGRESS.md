@@ -19,5 +19,6 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 14 — Wrap-up (README, report notes) — commit: (pending) — Updated `README.md`, `requests.http`, `docs/DECISIONS.md`, `docs/REPORT_NOTES.md`, `./mvnw clean test` green
 
 ## Already done before Step 0
+
 - Project setup + Docker Compose (local Mongo), health check — `516b869`
 - MongoDB + JWT auth (register/login) — `6d2cf61`

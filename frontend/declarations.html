@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OliveConnect — Déclarations de Collecte</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <h1>Déclarations de Collecte (F1)</h1>
+    </div>
+    <div id="alertBox" class="alert"></div>
+
+    <div id="createCard" class="card" style="display:none;">
+      <h3>Nouvelle Déclaration</h3>
+      <form onsubmit="createDecl(event)">
+        <div class="form-row">
+          <div class="form-group"><label>ID Verger</label><input id="dVerger" required placeholder="V1"></div>
+          <div class="form-group">
+            <label>Type</label>
+            <select id="dType">
+              <option value="PLANIFIEE">PLANIFIEE</option>
+              <option value="URGENTE">URGENTE</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Quantité estimée (kg)</label><input id="dQty" type="number" step="1" min="1" required value="800"></div>
+        </div>
+        <button class="btn" type="submit">Soumettre la déclaration</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Liste des Déclarations</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Verger</th>
+              <th>Zone</th>
+              <th>Type</th>
+              <th>Quantité (kg)</th>
+              <th>Statut</th>
+              <th>Tournée</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  const user = requireAuth(['AGRICULTEUR', 'RESPONSABLE_COLLECTE', 'ADMINISTRATEUR']);
+  renderSidebar('declarations.html');
+
+  if (user && user.role === 'AGRICULTEUR') {
+    document.getElementById('createCard').style.display = 'block';
+  }
+
+  async function load() {
+    clearAlert('alertBox');
+    try {
+      const path = user.role === 'AGRICULTEUR' ? '/declarations/mine?size=50' : '/declarations?size=50';
+      const page = await apiFetch(path);
+      const list = page ? (page.content || []) : [];
+      const tbody = document.getElementById('rows');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8">Aucune déclaration.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(d => {
+        let actions = '';
+        if (user.role === 'AGRICULTEUR' && ['SOUMISE', 'VALIDEE', 'PLANIFIEE'].includes(d.statutActuel)) {
+          actions = `<button class="btn btn-danger btn-sm" onclick="cancelDecl('${d.id}')">Annuler</button>`;
+        } else if (user.role === 'RESPONSABLE_COLLECTE' && d.statutActuel === 'SOUMISE') {
+          actions = `<button class="btn btn-sm" onclick="validateDecl('${d.id}')">Valider</button>
+                     <button class="btn btn-danger btn-sm" onclick="rejectDecl('${d.id}')">Rejeter</button>`;
+        }
+        return `<tr>
+          <td><code>${d.id}</code></td>
+          <td>${d.verger ? d.verger.nom : '—'}</td>
+          <td>${d.verger ? d.verger.zone : '—'}</td>
+          <td>${statusBadge(d.type)}</td>
+          <td>${d.quantiteEstimee ?? '—'}</td>
+          <td>${statusBadge(d.statutActuel)}</td>
+          <td>${d.tourneeId || '—'}</td>
+          <td style="display:flex;gap:6px;">${actions}</td>
+        </tr>`;
+      }).join('');
+    } catch (e) {
+      showAlert('alertBox', e.message, 'error');
+    }
+  }
+
+  async function createDecl(e) {
+    e.preventDefault();
+    clearAlert('alertBox');
+    try {
+      await apiFetch('/declarations', {
+        method: 'POST',
+        body: JSON.stringify({
+          vergerId: document.getElementById('dVerger').value.trim(),
+          type: document.getElementById('dType').value,
+          quantiteEstimee: parseFloat(document.getElementById('dQty').value)
+        })
+      });
+      showAlert('alertBox', 'Déclaration soumise.', 'ok');
+      load();
+    } catch (e) {
+      showAlert('alertBox', e.message, 'error');
+    }
+  }
+
+  async function cancelDecl(id) {
+    try { await apiFetch(`/declarations/${id}/annuler`, { method: 'POST' }); load(); }
+    catch (e) { showAlert('alertBox', e.message, 'error'); }
+  }
+
+  async function validateDecl(id) {
+    try { await apiFetch(`/declarations/${id}/valider`, { method: 'POST' }); load(); }
+    catch (e) { showAlert('alertBox', e.message, 'error'); }
+  }
+
+  async function rejectDecl(id) {
+    const motif = prompt('Motif du rejet :');
+    if (!motif) return;
+    try {
+      await apiFetch(`/declarations/${id}/rejeter`, {
+        method: 'POST',
+        body: JSON.stringify({ motif })
+      });
+      load();
+    } catch (e) { showAlert('alertBox', e.message, 'error'); }
+  }
+
+  load();
+</script>
+</body>
+</html>

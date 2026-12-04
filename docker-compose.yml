@@ -1,28 +1,42 @@
-version: '3.8'
 services:
   mongodb:
     image: mongo:9.0
     container_name: oliveconnect-db-8092
     ports:
-      # On utilise le port 27018 sur la machine hôte pour éviter les conflits
-      # si un collègue a déjà un MongoDB local sur le port 27017.
       - "27018:27017"
-    # Le Replica Set est OBLIGATOIRE pour que Spring Boot puisse utiliser
-    # les transactions multi-documents (exigence du cahier des charges).
     command: ["--replSet", "rs0", "--bind_ip_all"]
     volumes:
-      # Persistance des données : même si on éteint Docker, on ne perd pas la base.
       - mongo-data:/data/db
 
   mongo-init-replica:
     image: mongo:latest
     depends_on:
       - mongodb
-    # Ce conteneur s'exécute une seule fois au démarrage pour initialiser le Replica Set.
     entrypoint: >
       bash -c "
       sleep 5;
       mongosh --host mongodb:27017 --eval 'rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]})'
       "
+
+  api:
+    build: .
+    container_name: oliveconnect-api-8092
+    ports:
+      - "8092:8092"
+    depends_on:
+      - mongodb
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/oliveconnect_db?directConnection=true}
+      JWT_SECRET: ${JWT_SECRET:-dGVzdC1qd3Qtc2VjcmV0LWtleS1mb3Itb2xpdmVjb25uZWN0LTI1Ni1iaXRz}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-seed}
+
+  frontend:
+    build: ./frontend
+    container_name: oliveconnect-front-3000
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+
 volumes:
   mongo-data:

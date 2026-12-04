@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OliveConnect — Connexion & Inscription</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" class="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <h1>Espace Authentification</h1>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div class="tabs">
+      <button id="tabLogin" class="tab-btn active" onclick="switchTab('login')">Connexion</button>
+      <button id="tabReg" class="tab-btn" onclick="switchTab('register')">Inscription Agriculteur</button>
+    </div>
+
+    <div class="grid-2">
+      <div id="loginPanel" class="card">
+        <h2>Connexion</h2>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group" style="margin-bottom:12px;">
+            <label for="lEmail">Email</label>
+            <input id="lEmail" type="email" required placeholder="ahmed@olive.tn">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="lPass">Mot de passe</label>
+            <input id="lPass" type="password" required placeholder="Password123!">
+          </div>
+          <button class="btn" type="submit">Se connecter</button>
+        </form>
+      </div>
+
+      <div id="regPanel" class="card" style="display:none;">
+        <h2>Inscription (Compte Agriculteur)</h2>
+        <p style="font-size:0.86rem;color:var(--slate-600);">
+          Votre compte sera créé avec le statut <strong>EN_ATTENTE</strong> jusqu'à activation par un administrateur.
+        </p>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="rNom">Nom complet</label>
+            <input id="rNom" required placeholder="Ali Ben Salah">
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="rEmail">Email</label>
+            <input id="rEmail" type="email" required placeholder="ali@olive.tn">
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="rRegion">Région</label>
+            <input id="rRegion" value="Sfax Nord">
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="rPass">Mot de passe</label>
+            <input id="rPass" type="password" required>
+          </div>
+          <button class="btn" type="submit">Créer mon compte</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Comptes de démonstration (Seed)</h3>
+        <p style="font-size:0.86rem;color:var(--slate-600);">Mot de passe par défaut : <code>Password123!</code></p>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('ahmed@olive.tn')">Agriculteur</button>
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('rc@olive.tn')">Resp. Collecte</button>
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('chef@olive.tn')">Chef d'équipe</button>
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('logistique@olive.tn')">Logistique</button>
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('pressoir@olive.tn')">Pressoir</button>
+          <button class="btn btn-secondary btn-sm" onclick="fillDemo('admin@olive.tn')">Admin</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  renderSidebar('login.html');
+
+  function switchTab(tab) {
+    clearAlert('alertBox');
+    document.getElementById('loginPanel').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('regPanel').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabReg').classList.toggle('active', tab === 'register');
+  }
+
+  function fillDemo(email) {
+    switchTab('login');
+    document.getElementById('lEmail').value = email;
+    document.getElementById('lPass').value = 'Password123!';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    clearAlert('alertBox');
+    try {
+      const res = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('lEmail').value.trim(),
+          motDePasse: document.getElementById('lPass').value
+        })
+      });
+      saveAuth(res);
+      window.location.href = 'index.html';
+    } catch (err) {
+      showAlert('alertBox', err.message, 'error');
+    }
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    clearAlert('alertBox');
+    try {
+      const msg = await apiFetch('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          nomComplet: document.getElementById('rNom').value.trim(),
+          email: document.getElementById('rEmail').value.trim(),
+          region: document.getElementById('rRegion').value.trim(),
+          motDePasse: document.getElementById('rPass').value
+        })
+      });
+      showAlert('alertBox', msg, 'ok');
+    } catch (err) {
+      showAlert('alertBox', err.message, 'error');
+    }
+  }
+</script>
+</body>
+</html>
