@@ -2,6 +2,7 @@ package com.oliveconnect.platform.config;
 
 import com.oliveconnect.platform.repository.VergerRepository;
 import com.oliveconnect.platform.support.MongoTestBase;
+import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,9 @@ class SeedDataLoaderIT extends MongoTestBase {
 
     @BeforeEach
     void cleanDb() throws Exception {
-        mongoTemplate.getDb().drop();
+        for (String name : mongoTemplate.getCollectionNames()) {
+            mongoTemplate.getCollection(name).deleteMany(new Document());
+        }
         seedDataLoader.run();
     }
 
