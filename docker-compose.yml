@@ -1,7 +1,7 @@
 version: '3.8'
 services:
   mongodb:
-    image: mongo:latest
+    image: mongo:9.0
     container_name: oliveconnect-db-8092
     ports:
       # On utilise le port 27018 sur la machine hôte pour éviter les conflits
