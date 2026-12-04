@@ -11,8 +11,8 @@ Update after every step: tick the box, add the commit hash and one line of notes
 - [x] Step 6 — Declarations (F1) — commit: `9f47892` — `DeclarationCollecte` CRUD, state machine, zone queue (`URGENTE` first), `NotificationService`
 - [x] Step 7 — Maturity report & notifications — commit: `7fbf047` — `POST /api/vergers/{id}/maturite`, `/api/notifications` (list, mark read, read-all)
 - [x] Step 8 — Resources (F3) — commit: `6195204` — `RessourceController`/`Service`, `BENNE` capacity check, delete guard on `AFFECTEE`, calendar endpoint
-- [x] Step 9 — Tournées — commit: (pending) — `MongoConfig` (`MongoTransactionManager`), `TourneeController`/`Service` (plan, start, progress, finish, cancel)
-- [ ] Step 10 — Pressoir receptions — commit: —
+- [x] Step 9 — Tournées — commit: `aca9efa` — `MongoConfig` (`MongoTransactionManager`), `TourneeController`/`Service` (plan, start, progress, finish, cancel)
+- [x] Step 10 — Pressoir receptions — commit: (pending) — `PressoirController`/`Service` (`findAndModify` atomic capacity decrement, duplicate & capacity guards)
 - [ ] Step 11 — KPIs / dashboard (F5) — commit: —
 - [ ] Step 12 — Optional KPI cache — commit: —
 - [ ] Step 13 — Simulated external import — commit: —
