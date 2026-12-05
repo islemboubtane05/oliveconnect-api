@@ -26,15 +26,15 @@ services:
     depends_on:
       - mongodb
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://mongodb:27017/oliveconnect_db?directConnection=true}
+      MONGODB_URI: mongodb://mongodb:27017/oliveconnect_db?directConnection=true
       JWT_SECRET: ${JWT_SECRET:-dGVzdC1qd3Qtc2VjcmV0LWtleS1mb3Itb2xpdmVjb25uZWN0LTI1Ni1iaXRz}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-seed}
 
   frontend:
     build: ./frontend
-    container_name: oliveconnect-front-3000
+    container_name: oliveconnect-front-3080
     ports:
-      - "3000:80"
+      - "3080:80"
     depends_on:
       - api
 

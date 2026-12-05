@@ -1,4 +1,4 @@
-const API_BASE = window.location.port === '8092' || window.location.port === '' || window.location.port === '80' || window.location.port === '3000'
+const API_BASE = window.location.port === '8092' || window.location.port === '' || window.location.port === '80' || window.location.port === '3080' || window.location.port === '3000'
   ? '/api'
   : 'http://localhost:8092/api';
 

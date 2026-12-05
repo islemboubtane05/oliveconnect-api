@@ -22,7 +22,7 @@ export JWT_SECRET="<random-base64-secret-at-least-32-bytes>"
 ```powershell
 docker compose up --build -d
 ```
-- **Frontend**: `http://localhost:3000`
+- **Frontend**: `http://localhost:3080`
 - **API**: `http://localhost:8092`
 - **MongoDB**: `localhost:27018`
 
