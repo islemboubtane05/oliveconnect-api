@@ -9,4 +9,5 @@ Welcome to the OliveConnect platform documentation.
 
 ## Quick Links
 - Main project overview: [../README.md](../README.md)
+- Quick run & test guide: [../HOW_TO_RUN_AND_TEST.md](../HOW_TO_RUN_AND_TEST.md)
 - REST client test scenarios: [../requests.http](../requests.http)
