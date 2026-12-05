@@ -1,10 +1,10 @@
 ### OliveConnect API — REST Client Scenario (IntelliJ / VS Code REST Client)
 @host = http://localhost:8092
-@adminToken = replace-with-admin-jwt
-@farmerToken = replace-with-farmer-jwt
-@rcToken = replace-with-rc-jwt
-@chefToken = replace-with-chef-jwt
-@pressoirToken = replace-with-pressoir-jwt
+@adminToken = replacewithadminjwt
+@farmerToken = replacewithfarmerjwt
+@rcToken = replacewithrcjwt
+@chefToken = replacewithchefjwt
+@pressoirToken = replacewithpressoirjwt
 
 ### 1. Health
 GET {{host}}/api/health
@@ -23,7 +23,7 @@ Content-Type: application/json
 POST {{host}}/api/auth/login
 Content-Type: application/json
 
-{ "email": "admin@olive.tn", "motDePasse": "Password123!" }
+{ "email": "admin@coop.tn", "motDePasse": "Password123!" }
 
 ### 5. Admin Activate Farmer
 PATCH {{host}}/api/admin/utilisateurs/USER_ID/statut
