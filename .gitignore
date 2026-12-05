@@ -9,6 +9,9 @@ target/
 .env.*
 !.env.example
 oliveconnect-kit/
+gateway/certs/*.pem
+gateway/certs/*.key
+gateway/certs/*.crt
 
 ### STS ###
 .apt_generated
