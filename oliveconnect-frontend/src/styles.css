@@ -1,0 +1,157 @@
+/* ==========================================================
+   OliveConnect — design tokens & styles globaux
+   Thème : olivier, verger, pressoir. Vert, brun, beige.
+   Règle : AUCUNE police sans-serif, nulle part.
+   ========================================================== */
+:host { display: block; --t: 7s; --d: 0s; --dx: 60px; --dl: 0s; --x: 0px; --y: 0px; --dur: 12s; }
+:root {
+
+  /* Compatibility with application UI_STYLES */
+  --brand: var(--olive);
+  --brand-dark: var(--olive-deep);
+  --bg: var(--paper);
+  --card: var(--paper-soft);
+  --text: var(--ink);
+  --red: #C62828;
+  --green: #2E7D32;
+  --orange: #EF6C00;
+
+  /* Papier */
+  --paper: #f6efe0;
+  --paper-soft: #fbf7ec;
+  --paper-deep: #ece2cc;
+  --sand: #e6d8bb;
+
+  /* Verts */
+  --olive: #5a6b3a;
+  --olive-deep: #3f4d2c;
+  --olive-light: #8a9a5b;
+  --olive-line: #55633f;
+  --sage: #cdd5b0;
+  --sage-soft: #e2e7cc;
+  --moss: #b9c492;
+
+  /* Bruns */
+  --ink: #3a2a1c;
+  --ink-soft: #54402d;
+  --brown: #6b4a32;
+  --wood: #9b7650;
+  --clay: #b99572;
+  --muted: #6f5d4a;
+
+  /* Compatibilité avec les autres pages de l'app */
+  --bg-cream: var(--paper);
+  --bg-card: var(--paper-deep);
+  --earth-brown: var(--brown);
+  --text-dark: var(--ink);
+  --text-muted: var(--muted);
+
+  /* Typographies : toutes à empattements ou manuscrites */
+  --font-display: 'IM Fell English', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', 'Segoe Script', 'Lucida Handwriting', 'Bradley Hand', serif;
+
+  /* Formes "dessinées à la main" */
+  --hand-r: 30px 22px 28px 20px / 22px 30px 20px 28px;
+  --hand-r2: 26px 20px 28px 18px / 20px 28px 18px 26px;
+
+  --shell: 1180px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --line: 1px solid rgba(107, 74, 50, 0.28);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.04rem;
+  line-height: 1.75;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* grain de papier très léger */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Aucun élément ne retombe sur une police système sans-serif */
+button, input, select, textarea, optgroup, th, td, label, legend, option, summary, figcaption, small, strong, b, em, i {
+  font-family: inherit;
+}
+strong, b { font-weight: 600; }
+code, pre, kbd, samp { font-family: 'Courier New', Courier, monospace; }
+
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+ul, ol { list-style: none; }
+
+::selection { background: var(--sage); color: var(--ink); }
+
+/* ---------- Titres ---------- */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+h1 { font-size: clamp(2.9rem, 6.6vw, 5.4rem); }
+h2 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
+h3 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.15; }
+h1 em, h2 em, h3 em { font-style: italic; color: var(--olive); }
+
+.lede { font-size: 1.12rem; color: var(--muted); max-width: 54ch; }
+
+/* Note manuscrite */
+.note {
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.1;
+  color: var(--olive-line);
+  transform: rotate(-1.5deg);
+  display: inline-block;
+}
+
+.shell { width: 100%; max-width: var(--shell); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* ---------- Boutons : contour irrégulier, comme tracé au stylo ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 13px 32px;
+  border: 1.4px solid var(--olive-deep);
+  border-radius: var(--hand-r);
+  font-family: var(--font-display); font-style: italic; font-size: 1.2rem; line-height: 1.2;
+  text-decoration: none; cursor: pointer;
+  transition: background-color .25s, color .25s, transform .25s;
+}
+.btn-primary { background: var(--olive); color: var(--paper-soft); }
+.btn-primary:hover { background: var(--olive-deep); transform: rotate(-1.2deg) translateY(-1px); }
+.btn-outline { background: transparent; color: var(--olive-deep); }
+.btn-outline:hover { background: var(--sage-soft); transform: rotate(1deg); }
+
+:focus-visible { outline: 2px dashed var(--olive); outline-offset: 4px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* ---------- Leaflet : polices serif, couleurs de la carte ---------- */
+.leaflet-container, .leaflet-container a, .leaflet-bar a, .leaflet-control, .leaflet-control-attribution,
+.leaflet-popup-content, .leaflet-tooltip { font-family: var(--font-body) !important; }
+.leaflet-tile-pane { filter: sepia(.3) saturate(.85) hue-rotate(-8deg) brightness(1.02); }
+.leaflet-container { background: var(--sage-soft); }
+
+.olive-pin { background: none; border: 0; }
+.olive-pin svg { transition: transform .25s; filter: drop-shadow(0 2px 1px rgba(58, 42, 28, .25)); }
+.olive-pin:hover svg { transform: translateY(-4px) rotate(-4deg); }
+
+.leaflet-popup-content-wrapper { background: var(--paper-soft); color: var(--ink); border: 1.2px solid var(--brown); border-radius: var(--hand-r2); box-shadow: 0 10px 24px -12px rgba(58, 42, 28, .5); }
+.leaflet-popup-tip { background: var(--paper-soft); border: 1.2px solid var(--brown); box-shadow: none; }
+.leaflet-popup-content { margin: 10px 16px; font-family: var(--font-display) !important; font-size: 1.15rem; }
+.leaflet-control-attribution { background: rgba(251, 247, 236, .88) !important; font-size: 10px; }
+.leaflet-bar { border: 1.2px solid var(--brown) !important; border-radius: 12px; overflow: hidden; }
+.leaflet-bar a { color: var(--olive-deep); background: var(--paper-soft); }
