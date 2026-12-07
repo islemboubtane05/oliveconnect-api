@@ -1,15 +1,19 @@
+
 package com.oliveconnect.platform.service;
 
 import com.oliveconnect.platform.dto.AuthResponse;
 import com.oliveconnect.platform.dto.LoginRequest;
 import com.oliveconnect.platform.dto.RegisterRequest;
 import com.oliveconnect.platform.entity.ProfilAgriculteur;
+import com.oliveconnect.platform.entity.ProfilResponsable;
 import com.oliveconnect.platform.entity.enums.Role;
 import com.oliveconnect.platform.entity.enums.StatutCompte;
+import com.oliveconnect.platform.entity.enums.TypeResponsable;
 import com.oliveconnect.platform.exception.ConflictException;
 import com.oliveconnect.platform.exception.ForbiddenException;
 import com.oliveconnect.platform.model.Utilisateur;
 import com.oliveconnect.platform.repository.ProfilAgriculteurRepository;
+import com.oliveconnect.platform.repository.ProfilResponsableRepository;
 import com.oliveconnect.platform.repository.UtilisateurRepository;
 import com.oliveconnect.platform.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +24,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.bson.Document;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+
 
 import java.util.Collections;
 import java.util.UUID;
@@ -30,6 +39,7 @@ public class AuthService {
 
     private final UtilisateurRepository utilisateurRepository;
     private final ProfilAgriculteurRepository profilAgriculteurRepository;
+    private final MongoTemplate mongoTemplate;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
@@ -51,30 +61,80 @@ public class AuthService {
 
         ProfilAgriculteur profil = ProfilAgriculteur.builder()
                 .utilisateurId(saved.getId())
-                .numeroAdherent("ADH-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
-                .region(request.getRegion() != null && !request.getRegion().isBlank() ? request.getRegion() : "Sfax")
+                .numeroAdherent("ADH-" + UUID.randomUUID()
+                        .toString().substring(0, 8).toUpperCase())
+                .region(request.getRegion() != null && !request.getRegion().isBlank()
+                        ? request.getRegion()
+                        : "Sfax")
                 .build();
+
         profilAgriculteurRepository.save(profil);
 
         return "Utilisateur enregistré avec succès (en attente d'activation) !";
     }
 
     public AuthResponse login(LoginRequest request) {
+
         authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getMotDePasse())
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getMotDePasse()
+                )
         );
 
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé"));
 
         if (utilisateur.getStatutCompte() != StatutCompte.ACTIF) {
-            throw new ForbiddenException("Compte non actif (" + utilisateur.getStatutCompte() + "). Contactez un administrateur.");
+            throw new ForbiddenException(
+                    "Compte non actif (" + utilisateur.getStatutCompte()
+                            + "). Contactez un administrateur."
+            );
+        }
+
+        TypeResponsable typeResponsable = null;
+
+        if (utilisateur.getRole() == Role.RESPONSABLE) {
+
+            Query query = new Query(
+                    Criteria.where("utilisateurId").is(utilisateur.getId())
+            );
+
+            Document profil = mongoTemplate.findOne(
+                    query,
+                    Document.class,
+                    "profils_responsables"
+            );
+
+            if (profil == null) {
+                throw new ForbiddenException(
+                        "Aucun profil responsable n'est associé à ce compte"
+                );
+            }
+
+            String type = profil.getString("typeResponsable");
+
+            if (type == null || type.isBlank()) {
+                throw new ForbiddenException(
+                        "Le type de ce profil responsable n'est pas renseigné"
+                );
+            }
+
+            try {
+                typeResponsable = TypeResponsable.valueOf(type);
+            } catch (IllegalArgumentException ex) {
+                throw new ForbiddenException(
+                        "Le type de profil responsable est invalide : " + type
+                );
+            }
         }
 
         UserDetails userDetails = new User(
                 utilisateur.getEmail(),
                 utilisateur.getMotDePasseHash(),
-                Collections.singleton(() -> "ROLE_" + utilisateur.getRole().name())
+                Collections.singleton(
+                        () -> "ROLE_" + utilisateur.getRole().name()
+                )
         );
 
         String jwtToken = jwtService.generateToken(userDetails);
@@ -83,6 +143,7 @@ public class AuthService {
                 .token(jwtToken)
                 .role(utilisateur.getRole().name())
                 .nomComplet(utilisateur.getNomComplet())
+                .typeResponsable(typeResponsable)
                 .build();
     }
 }

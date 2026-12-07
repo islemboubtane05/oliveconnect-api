@@ -1,6 +1,7 @@
 package com.oliveconnect.platform.dto.request;
 
 import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.enums.TypeResponsable;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,10 +22,13 @@ public class CreateStaffUserRequest {
     @NotNull(message = "Le rôle est obligatoire")
     private Role role;
 
-    // Role-specific optional profile fields
+    // [NOUVEAU] Spécialité métier (uniquement si role == RESPONSABLE).
+    private TypeResponsable typeResponsable;
+
+    // [NOUVEAU] Champs spécifiques selon le type de profil.
     private String region;
     private String zoneAffectee;
-    private String pressoirId;
-    private Double capaciteDisponible;
+    private String nomPressoir;
+    private String nomEntrepot;
     private String niveauAdmin;
 }

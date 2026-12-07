@@ -23,9 +23,18 @@ import java.util.List;
 @AllArgsConstructor
 @Document(collection = "declarations_collecte")
 @CompoundIndexes({
-        @CompoundIndex(name = "agri_statut_idx", def = "{'agriculteur.id': 1, 'statutActuel': 1}"),
-        @CompoundIndex(name = "zone_statut_idx", def = "{'verger.zone': 1, 'statutActuel': 1}"),
-        @CompoundIndex(name = "verger_id_idx", def = "{'verger.id': 1}")
+        @CompoundIndex(
+                name = "agri_statut_idx",
+                def = "{'agriculteur.id': 1, 'statutActuel': 1}"
+        ),
+        @CompoundIndex(
+                name = "zone_statut_idx",
+                def = "{'verger.zone': 1, 'statutActuel': 1}"
+        ),
+        @CompoundIndex(
+                name = "verger_id_idx",
+                def = "{'verger.id': 1}"
+        )
 })
 public class DeclarationCollecte {
 
@@ -34,6 +43,7 @@ public class DeclarationCollecte {
 
     private VergerSnapshot verger;
     private AgriculteurSnapshot agriculteur;
+
     private TypeDeclaration type;
     private Double quantiteEstimee;
     private Instant datePrevue;

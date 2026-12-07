@@ -2,18 +2,14 @@ package com.oliveconnect.platform.service;
 
 import com.oliveconnect.platform.dto.request.CreateStaffUserRequest;
 import com.oliveconnect.platform.dto.response.UtilisateurResponse;
-import com.oliveconnect.platform.entity.Administrateur;
-import com.oliveconnect.platform.entity.ProfilAgriculteur;
-import com.oliveconnect.platform.entity.ProfilResponsable;
+import com.oliveconnect.platform.entity.*;
 import com.oliveconnect.platform.entity.enums.Role;
 import com.oliveconnect.platform.entity.enums.StatutCompte;
+import com.oliveconnect.platform.entity.enums.TypeResponsable;
 import com.oliveconnect.platform.exception.ConflictException;
 import com.oliveconnect.platform.exception.ResourceNotFoundException;
 import com.oliveconnect.platform.model.Utilisateur;
-import com.oliveconnect.platform.repository.AdministrateurRepository;
-import com.oliveconnect.platform.repository.ProfilAgriculteurRepository;
-import com.oliveconnect.platform.repository.ProfilResponsableRepository;
-import com.oliveconnect.platform.repository.UtilisateurRepository;
+import com.oliveconnect.platform.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -31,6 +27,7 @@ public class AdminUtilisateurService {
     private final AdministrateurRepository administrateurRepository;
     private final PasswordEncoder passwordEncoder;
 
+    // 1. Méthode pour lister les utilisateurs (utilisée par le Controller)
     public List<UtilisateurResponse> listUsers(Role role, StatutCompte statut) {
         List<Utilisateur> users;
         if (role != null && statut != null) {
@@ -45,6 +42,33 @@ public class AdminUtilisateurService {
         return users.stream().map(this::toResponseWithoutProfile).toList();
     }
 
+    // 2. Méthode pour mettre à jour le statut (utilisée par le Controller)
+    public UtilisateurResponse updateStatut(String id, StatutCompte statutCompte) {
+        Utilisateur utilisateur = utilisateurRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable: " + id));
+        utilisateur.setStatutCompte(statutCompte);
+        Utilisateur saved = utilisateurRepository.save(utilisateur);
+        return toResponseWithoutProfile(saved);
+    }
+
+    // 3. Méthode pour récupérer son propre profil
+    public UtilisateurResponse getMeWithProfile(Utilisateur utilisateur) {
+        Object profil = switch (utilisateur.getRole()) {
+            case AGRICULTEUR -> profilAgriculteurRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
+            case ADMINISTRATEUR -> administrateurRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
+            case RESPONSABLE -> profilResponsableRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
+        };
+        return UtilisateurResponse.builder()
+                .id(utilisateur.getId())
+                .nomComplet(utilisateur.getNomComplet())
+                .email(utilisateur.getEmail())
+                .role(utilisateur.getRole())
+                .statutCompte(utilisateur.getStatutCompte())
+                .profil(profil)
+                .build();
+    }
+
+    // 4. Méthode pour créer un utilisateur
     public UtilisateurResponse createUser(CreateStaffUserRequest request) {
         if (utilisateurRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new ConflictException("Cet email est déjà utilisé.");
@@ -69,30 +93,7 @@ public class AdminUtilisateurService {
                 .build();
     }
 
-    public UtilisateurResponse updateStatut(String id, StatutCompte statutCompte) {
-        Utilisateur utilisateur = utilisateurRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur introuvable: " + id));
-        utilisateur.setStatutCompte(statutCompte);
-        Utilisateur saved = utilisateurRepository.save(utilisateur);
-        return toResponseWithoutProfile(saved);
-    }
-
-    public UtilisateurResponse getMeWithProfile(Utilisateur utilisateur) {
-        Object profil = switch (utilisateur.getRole()) {
-            case AGRICULTEUR -> profilAgriculteurRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
-            case ADMINISTRATEUR -> administrateurRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
-            default -> profilResponsableRepository.findByUtilisateurId(utilisateur.getId()).orElse(null);
-        };
-        return UtilisateurResponse.builder()
-                .id(utilisateur.getId())
-                .nomComplet(utilisateur.getNomComplet())
-                .email(utilisateur.getEmail())
-                .role(utilisateur.getRole())
-                .statutCompte(utilisateur.getStatutCompte())
-                .profil(profil)
-                .build();
-    }
-
+    // [CHANGEMENT] Dispatch dynamique : instancie la sous-classe exacte selon le TypeResponsable.
     private Object createProfileForRole(Utilisateur saved, CreateStaffUserRequest request) {
         return switch (saved.getRole()) {
             case AGRICULTEUR -> profilAgriculteurRepository.save(ProfilAgriculteur.builder()
@@ -105,18 +106,30 @@ public class AdminUtilisateurService {
                     .niveauAdmin(request.getNiveauAdmin() != null ? request.getNiveauAdmin() : "ADMIN")
                     .permissions(List.of("GERER_COMPTES"))
                     .build());
-            case RESPONSABLE_COLLECTE, CHEF_EQUIPE, RESPONSABLE_LOGISTIQUE, RESPONSABLE_PRESSOIR ->
-                    profilResponsableRepository.save(ProfilResponsable.builder()
-                            .utilisateurId(saved.getId())
-                            .role(saved.getRole())
+            case RESPONSABLE -> {
+                TypeResponsable type = request.getTypeResponsable();
+                if (type == null) throw new IllegalArgumentException("Type de responsable obligatoire.");
+                yield switch (type) {
+                    case RESPONSABLE_COLLECTE -> profilResponsableRepository.save(ProfilResponsableCollecte.builder()
+                            .utilisateurId(saved.getId()).typeResponsable(type)
+                            .zoneAffectee(request.getZoneAffectee()).demandesEnAttente(0).build());
+                    case CHEF_EQUIPE -> profilResponsableRepository.save(ProfilChefEquipe.builder()
+                            .utilisateurId(saved.getId()).typeResponsable(type)
+                            .zoneAffectee(request.getZoneAffectee()).build());
+                    case RESPONSABLE_LOGISTIQUE -> profilResponsableRepository.save(ProfilResponsableLogistique.builder()
+                            .utilisateurId(saved.getId()).typeResponsable(type)
                             .zoneAffectee(request.getZoneAffectee())
-                            .demandesEnAttente(saved.getRole() == Role.RESPONSABLE_COLLECTE ? 0 : null)
-                            .pressoirId(request.getPressoirId())
-                            .capaciteDisponible(request.getCapaciteDisponible())
-                            .build());
+                            .entrepotPrincipal(new ProfilResponsableLogistique.EntrepotPrincipal("Entrepôt Central", null)).build());
+                    case RESPONSABLE_PRESSOIR -> profilResponsableRepository.save(ProfilResponsablePressoir.builder()
+                            .utilisateurId(saved.getId()).typeResponsable(type)
+                            .zoneAffectee(request.getZoneAffectee())
+                            .nomPressoir(request.getNomPressoir()).capaciteTotale(0.0).capaciteDisponible(0.0).build());
+                };
+            }
         };
     }
 
+    // Méthode utilitaire pour convertir l'entité en DTO sans le profil
     private UtilisateurResponse toResponseWithoutProfile(Utilisateur u) {
         return UtilisateurResponse.builder()
                 .id(u.getId())

@@ -20,12 +20,13 @@ import java.util.Map;
 
 @Slf4j
 @Component
-@Profile("seed")
+@Profile("seed") // Ce loader ne s'exécute QUE si le profil 'seed' est actif
 @RequiredArgsConstructor
 public class SeedDataLoader implements CommandLineRunner {
 
     public static final String DEV_PASSWORD = "Password123!";
 
+    // Liste des collections à importer depuis les fichiers JSON
     private static final List<String> COLLECTIONS = List.of(
             "utilisateurs",
             "profils_agriculteurs",
@@ -39,12 +40,13 @@ public class SeedDataLoader implements CommandLineRunner {
             "kpis"
     );
 
+    // On force le rôle principal (3 valeurs) pour les utilisateurs de test
     private static final Map<String, Role> SEED_USER_ROLES = Map.of(
             "USR_AGRI_01", Role.AGRICULTEUR,
-            "USR_RC_01", Role.RESPONSABLE_COLLECTE,
-            "USR_LOG_01", Role.RESPONSABLE_LOGISTIQUE,
-            "USR_CE_01", Role.CHEF_EQUIPE,
-            "USR_PRE_01", Role.RESPONSABLE_PRESSOIR,
+            "USR_RC_01", Role.RESPONSABLE,
+            "USR_LOG_01", Role.RESPONSABLE,
+            "USR_CE_01", Role.RESPONSABLE,
+            "USR_PRE_01", Role.RESPONSABLE,
             "USR_ADMIN_01", Role.ADMINISTRATEUR
     );
 
@@ -60,11 +62,14 @@ public class SeedDataLoader implements CommandLineRunner {
 
     public void seedCollection(String collectionName) throws Exception {
         var collection = mongoTemplate.getCollection(collectionName);
+
+        // Si la collection a déjà des données, on ne fait rien (idempotence)
         if (collection.countDocuments() > 0) {
             log.info("Skipping seed for non-empty collection '{}'", collectionName);
             return;
         }
 
+        // Lecture du fichier JSON correspondant
         ClassPathResource resource = new ClassPathResource("seed/" + collectionName + ".json");
         if (!resource.exists()) {
             log.warn("Seed file not found for collection '{}'", collectionName);
@@ -73,6 +78,8 @@ public class SeedDataLoader implements CommandLineRunner {
 
         String json = resource.getContentAsString(StandardCharsets.UTF_8);
         List<Document> docs = parseDocuments(collectionName, json);
+
+        // Insertion dans MongoDB
         if (!docs.isEmpty()) {
             collection.insertMany(docs);
             log.info("Seeded {} documents into '{}'", docs.size(), collectionName);
@@ -84,6 +91,8 @@ public class SeedDataLoader implements CommandLineRunner {
         List<Document> docs = new ArrayList<>(array.size());
         for (BsonValue value : array) {
             Document doc = Document.parse(value.asDocument().toJson());
+
+            // Si c'est la collection 'utilisateurs', on applique les corrections (hachage + rôle)
             if ("utilisateurs".equals(collectionName)) {
                 applyUtilisateurFixes(doc);
             }
@@ -98,6 +107,7 @@ public class SeedDataLoader implements CommandLineRunner {
         if (role != null) {
             doc.put("role", role.name());
         }
+        // On hache le mot de passe en clair du fichier JSON
         doc.put("motDePasseHash", passwordEncoder.encode(DEV_PASSWORD));
     }
 }

@@ -119,7 +119,10 @@ public class KpiService {
             if (t.getDateDebut() == null || t.getVergerConcerne() == null) {
                 continue;
             }
+            // Récupérer la zone réelle du verger associé à la tournée.
             String vZone = vergerZones.get(t.getVergerConcerne().getId());
+            // Ignorer la tournée si sa zone est introuvable,
+            // ou si elle ne correspond pas à la zone demandée.
             if (vZone == null || (zone != null && !zone.isBlank() && !zone.equals(vZone))) {
                 continue;
             }
@@ -172,8 +175,14 @@ public class KpiService {
             if (t == null || t.getVergerConcerne() == null || t.getRessources() == null) {
                 continue;
             }
-            String vZone = vergerZones.getOrDefault(t.getVergerConcerne().getId(), "Sfax");
-            if (zone != null && !zone.isBlank() && !zone.equals(vZone)) {
+            // Récupérer la zone réelle du verger associé à la tournée.
+            // Ne pas utiliser "Sfax" comme valeur par défaut,
+            // car cela pourrait attribuer une mauvaise zone au KPI.
+            String vZone = vergerZones.get(t.getVergerConcerne().getId());
+            // Ignorer la réception si la zone du verger est introuvable,
+            // ou si elle ne correspond pas au filtre de zone sélectionné.
+            if (vZone == null || vZone.isBlank()
+                    || (zone != null && !zone.isBlank() && !zone.equals(vZone))) {
                 continue;
             }
             double benneCap = t.getRessources().stream()

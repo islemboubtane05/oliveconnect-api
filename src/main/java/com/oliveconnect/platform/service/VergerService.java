@@ -87,7 +87,9 @@ public class VergerService {
         if (current.getRole() == Role.AGRICULTEUR) {
             String agriId = currentUserService.getAgriculteurId();
             vergers = vergerRepository.findByAgriculteurId(agriId);
-        } else if (current.getRole() == Role.RESPONSABLE_COLLECTE) {
+        }
+        // [CHANGEMENT] Vérification du rôle principal RESPONSABLE (et plus RESPONSABLE_COLLECTE)
+        else if (current.getRole() == Role.RESPONSABLE) {
             ProfilResponsable profil = currentUserService.getResponsableProfile();
             vergers = vergerRepository.findByZone(profil.getZoneAffectee());
         } else {
@@ -191,7 +193,8 @@ public class VergerService {
             checkOwnerAccess(verger);
             return;
         }
-        if (current.getRole() == Role.RESPONSABLE_COLLECTE) {
+        // [CHANGEMENT] Vérification du rôle principal RESPONSABLE (et plus RESPONSABLE_COLLECTE)
+        if (current.getRole() == Role.RESPONSABLE) {
             ProfilResponsable profil = currentUserService.getResponsableProfile();
             if (!verger.getZone().equals(profil.getZoneAffectee())) {
                 throw new ForbiddenException("Ce verger n'appartient pas à votre zone.");

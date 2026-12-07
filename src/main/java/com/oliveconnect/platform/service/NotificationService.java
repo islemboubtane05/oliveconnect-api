@@ -3,9 +3,9 @@ package com.oliveconnect.platform.service;
 import com.oliveconnect.platform.dto.response.NotificationResponse;
 import com.oliveconnect.platform.entity.Notification;
 import com.oliveconnect.platform.entity.ProfilAgriculteur;
-import com.oliveconnect.platform.entity.ProfilResponsable;
-import com.oliveconnect.platform.entity.enums.Role;
+import com.oliveconnect.platform.entity.ProfilResponsableCollecte; // [CHANGEMENT] Import de la sous-classe
 import com.oliveconnect.platform.entity.enums.TypeNotification;
+import com.oliveconnect.platform.entity.enums.TypeResponsable; // [CHANGEMENT] Import de l'enum
 import com.oliveconnect.platform.exception.ForbiddenException;
 import com.oliveconnect.platform.exception.ResourceNotFoundException;
 import com.oliveconnect.platform.repository.NotificationRepository;
@@ -52,8 +52,16 @@ public class NotificationService {
     }
 
     public void notifyZoneResponsablesCollecte(String zone, TypeNotification type, String message, String refType, String refId) {
-        List<ProfilResponsable> rcs = profilResponsableRepository.findByRoleAndZoneAffectee(Role.RESPONSABLE_COLLECTE, zone);
-        for (ProfilResponsable rc : rcs) {
+        // [CORRECTION] On déclare la liste avec le type exact retourné par la méthode (ProfilResponsableCollecte)
+        // pour éviter l'erreur "Incompatible types".
+        List<ProfilResponsableCollecte> rcs = profilResponsableRepository
+                .findByTypeResponsableAndZoneAffectee(
+                        TypeResponsable.RESPONSABLE_COLLECTE,
+                        zone,
+                        ProfilResponsableCollecte.class
+                );
+
+        for (ProfilResponsableCollecte rc : rcs) {
             notifyUser(rc.getUtilisateurId(), type, message, refType, refId);
         }
     }

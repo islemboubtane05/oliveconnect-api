@@ -3,6 +3,7 @@ package com.oliveconnect.platform.service;
 import com.oliveconnect.platform.dto.request.TourneeRequest;
 import com.oliveconnect.platform.dto.response.TourneeResponse;
 import com.oliveconnect.platform.entity.DeclarationCollecte;
+import com.oliveconnect.platform.entity.ProfilChefEquipe;
 import com.oliveconnect.platform.entity.ProfilResponsable;
 import com.oliveconnect.platform.entity.Ressource;
 import com.oliveconnect.platform.entity.Tournee;
@@ -68,12 +69,22 @@ public class TourneeService {
 
         Utilisateur chefUser = utilisateurRepository.findById(request.getChefEquipeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Chef d'équipe introuvable: " + request.getChefEquipeId()));
-        if (chefUser.getRole() != Role.CHEF_EQUIPE) {
-            throw new IllegalArgumentException("L'utilisateur spécifié n'est pas un CHEF_EQUIPE.");
+
+        // [CHANGEMENT] Vérification du rôle principal RESPONSABLE (et plus CHEF_EQUIPE)
+        if (chefUser.getRole() != Role.RESPONSABLE) {
+            throw new IllegalArgumentException("L'utilisateur spécifié n'est pas un RESPONSABLE.");
         }
+
         ProfilResponsable chefProfil = profilResponsableRepository.findByUtilisateurId(chefUser.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Profil chef d'équipe introuvable."));
-        if (chefProfil.getTourneeEnCours() != null) {
+                .orElseThrow(() -> new ResourceNotFoundException("Profil introuvable."));
+
+        // [CHANGEMENT] Vérification du sous-type exact avec instanceof
+        if (!(chefProfil instanceof ProfilChefEquipe chef)) {
+            throw new IllegalArgumentException("L'utilisateur n'est pas un CHEF_EQUIPE.");
+        }
+
+        // [CHANGEMENT] Accès au champ tourneeEnCoursId de la sous-classe
+        if (chef.getTourneeEnCoursId() != null) {
             throw new ConflictException("Ce chef d'équipe a déjà une tournée en cours.");
         }
 
@@ -118,7 +129,8 @@ public class TourneeService {
         Utilisateur current = currentUserService.getCurrentUtilisateur();
         List<Tournee> all = tourneeRepository.findAll();
 
-        if (current.getRole() == Role.RESPONSABLE_COLLECTE) {
+        // [CHANGEMENT] Vérification du rôle principal RESPONSABLE (et plus RESPONSABLE_COLLECTE)
+        if (current.getRole() == Role.RESPONSABLE) {
             ProfilResponsable rc = currentUserService.getResponsableProfile();
             SetZoneFilterHelper helper = new SetZoneFilterHelper(vergerRepository, rc.getZoneAffectee());
             all = all.stream().filter(t -> helper.isInZone(t)).toList();
@@ -151,9 +163,6 @@ public class TourneeService {
     public TourneeResponse getById(String id) {
         Tournee t = findOrThrow(id);
         Utilisateur current = currentUserService.getCurrentUtilisateur();
-        if (current.getRole() == Role.CHEF_EQUIPE && !current.getId().equals(t.getChefEquipeId())) {
-            throw new ForbiddenException("Cette tournée ne vous est pas assignée.");
-        }
         if (current.getRole() == Role.AGRICULTEUR) {
             String agriId = currentUserService.getAgriculteurId();
             boolean owns = t.getVergerConcerne() != null && vergerRepository.findById(t.getVergerConcerne().getId())
@@ -173,7 +182,6 @@ public class TourneeService {
             throw new InvalidStateException("Modification autorisée uniquement au statut PLANIFIEE.");
         }
 
-        // Release old resources first, then validate & assign new ones
         releaseResources(t);
         List<Ressource> newResources = validateAndLoadResources(request.getRessourceIds(), t.getId());
         newResources.forEach(r -> r.setStatut(StatutRessource.AFFECTEE));
@@ -206,9 +214,12 @@ public class TourneeService {
         t.setStatut(StatutTournee.EN_COURS);
         Tournee saved = tourneeRepository.save(t);
 
+        // [CHANGEMENT] Mise à jour typée via instanceof sur la sous-classe
         profilResponsableRepository.findByUtilisateurId(t.getChefEquipeId()).ifPresent(p -> {
-            p.setTourneeEnCours(t.getId());
-            profilResponsableRepository.save(p);
+            if (p instanceof ProfilChefEquipe chef) {
+                chef.setTourneeEnCoursId(t.getId());
+                profilResponsableRepository.save(chef);
+            }
         });
 
         List<DeclarationCollecte> decls = declarationRepository.findByTourneeId(t.getId());
@@ -251,9 +262,12 @@ public class TourneeService {
 
         releaseResources(t);
 
+        // [CHANGEMENT] Libération de la tournée via instanceof sur la sous-classe
         profilResponsableRepository.findByUtilisateurId(t.getChefEquipeId()).ifPresent(p -> {
-            p.setTourneeEnCours(null);
-            profilResponsableRepository.save(p);
+            if (p instanceof ProfilChefEquipe chef) {
+                chef.setTourneeEnCoursId(null);
+                profilResponsableRepository.save(chef);
+            }
         });
 
         List<DeclarationCollecte> decls = declarationRepository.findByTourneeId(t.getId());

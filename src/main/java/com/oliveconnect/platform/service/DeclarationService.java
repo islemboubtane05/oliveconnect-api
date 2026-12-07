@@ -35,6 +35,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
+import com.oliveconnect.platform.entity.ProfilResponsableCollecte;
+import com.oliveconnect.platform.entity.enums.TypeResponsable;
+import com.oliveconnect.platform.repository.ProfilResponsableRepository;
+
 @Service
 @RequiredArgsConstructor
 public class DeclarationService {
@@ -48,6 +52,7 @@ public class DeclarationService {
     private final DeclarationCollecteRepository declarationRepository;
     private final VergerRepository vergerRepository;
     private final ProfilAgriculteurRepository profilAgriculteurRepository;
+    private final ProfilResponsableRepository profilResponsableRepository;
     private final TourneeRepository tourneeRepository;
     private final CurrentUserService currentUserService;
     private final NotificationService notificationService;
@@ -109,15 +114,40 @@ public class DeclarationService {
         return toPage(list, page, size);
     }
 
-    public Page<DeclarationResponse> listForResponsable(StatutDeclaration statut, TypeDeclaration type, int page, int size) {
-        ProfilResponsable rc = currentUserService.getResponsableProfile();
-        List<DeclarationCollecte> list = declarationRepository.findByVergerZone(rc.getZoneAffectee()).stream()
+    public Page<DeclarationResponse> listForResponsable(
+            StatutDeclaration statut,
+            TypeDeclaration type,
+            int page,
+            int size
+    ) {
+        // Récupérer directement le profil concret du responsable de collecte.
+        ProfilResponsableCollecte rc = profilResponsableRepository.findByUtilisateurIdAndTypeResponsable(
+                        currentUserService.getCurrentUserId(),
+                        TypeResponsable.RESPONSABLE_COLLECTE
+                )
+                .orElseThrow(() ->
+                        new ForbiddenException("Profil responsable de collecte introuvable")
+                );
+
+        // Récupérer les déclarations de la zone du responsable.
+        List<DeclarationCollecte> list = declarationRepository
+                .findByVergerZone(rc.getZoneAffectee())
+                .stream()
                 .filter(d -> statut == null || d.getStatutActuel() == statut)
                 .filter(d -> type == null || d.getType() == type)
-                .sorted(Comparator
-                        .comparing((DeclarationCollecte d) -> d.getType() == TypeDeclaration.URGENTE ? 0 : 1)
-                        .thenComparing(this::createdAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .sorted(
+                        Comparator
+                                .comparing(
+                                        (DeclarationCollecte d) ->
+                                                d.getType() == TypeDeclaration.URGENTE ? 0 : 1
+                                )
+                                .thenComparing(
+                                        this::createdAt,
+                                        Comparator.nullsLast(Comparator.naturalOrder())
+                                )
+                )
                 .toList();
+
         return toPage(list, page, size);
     }
 
@@ -134,7 +164,8 @@ public class DeclarationService {
             }
             return DeclarationMapper.toResponse(d);
         }
-        if (current.getRole() == Role.RESPONSABLE_COLLECTE) {
+        // [CHANGEMENT] Vérification du rôle principal RESPONSABLE (et plus RESPONSABLE_COLLECTE)
+        if (current.getRole() == Role.RESPONSABLE) {
             ProfilResponsable rc = currentUserService.getResponsableProfile();
             if (d.getVerger() == null || !rc.getZoneAffectee().equals(d.getVerger().getZone())) {
                 throw new ForbiddenException("Cette déclaration n'appartient pas à votre zone.");
@@ -230,8 +261,19 @@ public class DeclarationService {
     }
 
     private void checkRcZone(DeclarationCollecte d) {
-        ProfilResponsable rc = currentUserService.getResponsableProfile();
-        if (d.getVerger() == null || !rc.getZoneAffectee().equals(d.getVerger().getZone())) {
+        // Récupérer le profil concret du responsable de collecte connecté.
+        ProfilResponsableCollecte rc = profilResponsableRepository
+                .findByUtilisateurIdAndTypeResponsable(
+                        currentUserService.getCurrentUserId(),
+                        TypeResponsable.RESPONSABLE_COLLECTE
+                )
+                .orElseThrow(() ->
+                        new ForbiddenException("Profil responsable de collecte introuvable.")
+                );
+
+        // Vérifier que la déclaration appartient à la zone du responsable.
+        if (d.getVerger() == null
+                || !rc.getZoneAffectee().equals(d.getVerger().getZone())) {
             throw new ForbiddenException("Cette déclaration n'appartient pas à votre zone.");
         }
     }
