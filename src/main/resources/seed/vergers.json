@@ -1,67 +1,23 @@
-[{
-  "_id": "V1",
-  "nom": "Verger El Baraka",
-  "zone": "Sfax Nord",
-  "variete": "Chemlali",
-  "localisation": {
-    "type": "Point",
-    "coordinates": [
-      10.7601,
-      34.7405
-    ]
-  },
-  "agriculteurId": "AGRI_001",
-  "statutRecolte": "PRET_A_RECOLTER",
-  "derniereMaturite": {
-    "indice": "OPTIMALE",
-    "dateSignalement": {
-      "$date": "2023-11-27T08:00:00.000Z"
-    }
-  },
-  "rendementActuel": {
-    "kgHa": 850.5,
-    "qualite": "EXTRA"
-  },
-  "historique": [
-    {
-      "date": {
-        "$date": "2022-11-20T00:00:00.000Z"
-      },
-      "quantite": 1200,
+[
+  {
+    "_id": "V1",
+    "nom": "Verger El Baraka",
+    "zone": "Sfax Nord",
+    "variete": "Chemlali",
+    "localisation": {
+      "type": "Point",
+      "coordinates": [10.7601, 34.7405]
+    },
+    "agriculteurId": "AGRI_001",
+    "statutRecolte": "EN_PRODUCTION",
+    "derniereMaturite": {
+      "indice": "OPTIMALE",
+      "dateSignalement": "2026-12-06T08:00:00Z"
+    },
+    "rendementActuel": {
+      "kgHa": 850.5,
       "qualite": "EXTRA"
     },
-    {
-      "date": {
-        "$date": "2023-11-15T00:00:00.000Z"
-      },
-      "quantite": 1400,
-      "qualite": "EXTRA"
-    }
-  ]
-},
-{
-  "_id": "V2",
-  "nom": "Verger Ennasr",
-  "zone": "Sfax Sud",
-  "variete": "Chetoui",
-  "localisation": {
-    "type": "Point",
-    "coordinates": [
-      10.75,
-      34.73
-    ]
-  },
-  "agriculteurId": "AGRI_001",
-  "statutRecolte": "EN_PRODUCTION",
-  "derniereMaturite": {
-    "indice": "EN_COURS",
-    "dateSignalement": {
-      "$date": "2023-11-27T09:00:00.000Z"
-    }
-  },
-  "rendementActuel": {
-    "kgHa": 600,
-    "qualite": "MOYENNE"
-  },
-  "historique": []
-}]
+    "historique": []
+  }
+]

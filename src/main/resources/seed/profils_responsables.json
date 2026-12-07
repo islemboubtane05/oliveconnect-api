@@ -1,37 +1,33 @@
-[{
-  "_id": "RESP_RC_01",
-  "utilisateurId": "USR_RC_01",
-  "role": "RESPONSABLE_COLLECTE",
-  "zoneAffectee": "Sfax Nord",
-  "demandesEnAttente": 5
-},
-{
-  "_id": "RESP_CE_01",
-  "utilisateurId": "USR_CE_01",
-  "role": "CHEF_EQUIPE",
-  "zoneAffectee": "Sfax Nord",
-  "tourneeEnCours": "T1"
-},
-{
-  "_id": "RESP_PRE_01",
-  "utilisateurId": "USR_PRE_01",
-  "role": "RESPONSABLE_PRESSOIR",
-  "pressoirId": "PRESSOIR_CENTRAL",
-  "capaciteDisponible": 5000
-},
-{
-  "_id": "RESP_LOG_01",
-  "utilisateurId": "USR_LOG_01",
-  "role": "RESPONSABLE_LOGISTIQUE",
-  "zoneAffectee": "Sfax",
-  "entrepotPrincipal": {
-    "nom": "Entrepôt Central Sfax",
-    "localisation": {
-      "type": "Point",
-      "coordinates": [
-        10.76,
-        34.74
-      ]
+[
+  {
+    "_id": "RESP_RC_01",
+    "utilisateurId": "USR_RC_01",
+    "typeResponsable": "RESPONSABLE_COLLECTE",
+    "zoneAffectee": "Sfax Nord",
+    "demandesEnAttente": 0
+  },
+  {
+    "_id": "RESP_LOG_01",
+    "utilisateurId": "USR_LOG_01",
+    "typeResponsable": "RESPONSABLE_LOGISTIQUE",
+    "zoneAffectee": "Sfax",
+    "entrepotPrincipal": {
+      "nom": "Entrepôt Central Sfax"
     }
+  },
+  {
+    "_id": "RESP_CE_01",
+    "utilisateurId": "USR_CE_01",
+    "typeResponsable": "CHEF_EQUIPE",
+    "zoneAffectee": "Sfax Nord"
+  },
+  {
+    "_id": "RESP_PRE_01",
+    "utilisateurId": "USR_PRE_01",
+    "typeResponsable": "RESPONSABLE_PRESSOIR",
+    "zoneAffectee": "Sfax",
+    "nomPressoir": "Pressoir Central",
+    "capaciteTotale": 10000,
+    "capaciteDisponible": 10000
   }
-}]
+]
