@@ -31,20 +31,35 @@ class KpiAggregationIT extends MongoTestBase {
 
     @BeforeEach
     void setupSeed() throws Exception {
+        // Réinitialiser la base de test avant chaque test.
         mongoTemplate.getDb().drop();
         seedDataLoader.run();
     }
 
     @Test
     void compute_seedData202311_returnsRendement850_5ForSfaxNord() {
-        List<KpiResponse> list = kpiService.compute("2023-11", TypeKPI.RENDEMENT, "Sfax Nord");
+
+        List<KpiResponse> list = kpiService.compute(
+                "2023-11",
+                TypeKPI.RENDEMENT,
+                "Sfax Nord"
+        );
+
         assertEquals(1, list.size());
-        assertEquals(850.5, list.get(0).getValeur());
+        assertEquals(850.5, list.get(0).getValeur(), 0.01);
+        assertEquals(TypeKPI.RENDEMENT, list.get(0).getTypeKPI());
+        assertEquals("Sfax Nord", list.get(0).getZone());
     }
 
     @Test
-    void compute_emptyPeriod_returnsEmptyList() {
-        List<KpiResponse> list = kpiService.compute("2099-01", TypeKPI.TAUX_REMPLISSAGE, null);
+    void compute_noReceptionInPeriod_returnsNoTauxRemplissageKpis() {
+
+        List<KpiResponse> list = kpiService.compute(
+                "2099-01",
+                TypeKPI.TAUX_REMPLISSAGE,
+                null
+        );
+
         assertTrue(list.isEmpty());
     }
 }

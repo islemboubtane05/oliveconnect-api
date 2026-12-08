@@ -1,4 +1,3 @@
-
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import {
   Router,
@@ -185,6 +184,10 @@ import { AuthService } from '../../core/auth/auth.service';
       display: block;
     }
 
+    /* =========================================================
+       BANDEAU VISITEUR
+       ========================================================= */
+
     .promo {
       display: flex;
       align-items: center;
@@ -214,8 +217,14 @@ import { AuthService } from '../../core/auth/auth.service';
       flex: none;
     }
 
+    /* =========================================================
+       BARRE DE NAVIGATION
+       Trois zones qui ne se chevauchent jamais :
+       [ logo ]  [ liens (flexibles, centrés) ]  [ profil + bouton ]
+       ========================================================= */
+
     .navbar {
-      background: rgba(246, 239, 224, .94);
+      background: rgba(246, 239, 224, .96);
       backdrop-filter: blur(6px);
       border-bottom: var(--line);
       position: sticky;
@@ -224,17 +233,19 @@ import { AuthService } from '../../core/auth/auth.service';
     }
 
     .navbar-container {
-      max-width: var(--shell);
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 0 var(--gutter);
-      height: 76px;
+      padding: 0 clamp(16px, 2.4vw, 40px);
+      height: 80px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 24px;
+      flex-wrap: nowrap;
+      gap: clamp(12px, 1.6vw, 28px);
     }
 
+    /* ---- Logo ---- */
     .brand {
+      flex: none;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -243,24 +254,33 @@ import { AuthService } from '../../core/auth/auth.service';
 
     .brand-text {
       font-family: var(--font-display);
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       line-height: 1;
+      white-space: nowrap;
       color: var(--olive-deep);
     }
 
+    /* ---- Liens ---- */
     .nav-links {
+      flex: 1 1 auto;
+      min-width: 0;
       display: flex;
-      gap: 8px;
-      margin-left: auto;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 2px;
     }
 
     .nav-links a {
+      flex: none;
+      white-space: nowrap;
       color: var(--ink);
       text-decoration: none;
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 1.2rem;
-      padding: 4px 14px;
+      font-size: 1.12rem;
+      line-height: 1.2;
+      padding: 8px 12px;
       position: relative;
       transition: color .2s;
     }
@@ -269,28 +289,43 @@ import { AuthService } from '../../core/auth/auth.service';
       color: var(--olive);
     }
 
+    .nav-links a.active {
+      color: var(--olive-deep);
+    }
+
     /* Soulignement ondulé pour la page active */
     .nav-links a.active::after {
       content: '';
       position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: -4px;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
       height: 8px;
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5C8 1 14 7 22 4S36 2 44 5 54 3 59 4' fill='none' stroke='%235a6b3a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
     }
 
+    /* ---- Profil + connexion ---- */
     .navbar-actions {
+      flex: none;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
 
     .user-profile {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      line-height: 1.25;
+      line-height: 1.15;
+      max-width: 260px;
+    }
+
+    .user-name,
+    .user-role {
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .user-name {
@@ -301,21 +336,24 @@ import { AuthService } from '../../core/auth/auth.service';
 
     .user-role {
       font-family: var(--font-hand);
-      font-size: 1.05rem;
+      font-size: 1rem;
+      letter-spacing: 0;
       color: var(--muted);
     }
 
     .btn-logout,
     .btn-login {
+      flex: none;
+      white-space: nowrap;
       background: transparent;
       color: var(--olive-deep);
       border: 1.4px solid var(--olive-deep);
-      padding: 7px 22px;
+      padding: 7px 20px;
       border-radius: var(--hand-r);
       cursor: pointer;
       font-family: var(--font-display);
       font-style: italic;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       text-decoration: none;
       transition: background-color .25s, color .25s, transform .25s;
     }
@@ -327,20 +365,24 @@ import { AuthService } from '../../core/auth/auth.service';
       transform: rotate(-1.5deg);
     }
 
+    /* =========================================================
+       CONTENU
+       Les pages gèrent elles-mêmes leur largeur et leurs marges.
+       ========================================================= */
+
     .main-content {
-      padding: var(--gutter);
-      max-width: 1400px;
-      margin: 0 auto;
       width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
-    .main-content.bleed {
-      padding: 0;
-      max-width: none;
-    }
+    /* =========================================================
+       MENU MOBILE (burger)
+       ========================================================= */
 
     .burger {
       display: none;
+      flex: none;
       width: 44px;
       height: 44px;
       border: 1.4px solid var(--olive-deep);
@@ -361,9 +403,21 @@ import { AuthService } from '../../core/auth/auth.service';
       border-radius: 2px;
     }
 
-    @media (max-width: 900px) {
+    /* ---- Écrans moyens : on garde tous les liens, on retire le nom ---- */
+    @media (max-width: 1400px) {
+      .user-profile {
+        display: none;
+      }
+    }
+
+    /* ---- Écrans étroits : menu déroulant ---- */
+    @media (max-width: 1160px) {
       .burger {
         display: flex;
+      }
+
+      .navbar-actions {
+        margin-left: 0;
       }
 
       .nav-links {
@@ -373,11 +427,15 @@ import { AuthService } from '../../core/auth/auth.service';
         left: 0;
         right: 0;
         flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
         gap: 2px;
         background: var(--paper);
         border-bottom: var(--line);
-        padding: 12px var(--gutter) 20px;
-        margin: 0;
+        box-shadow: 0 18px 30px -22px rgba(58, 42, 28, .5);
+        padding: 12px clamp(16px, 4vw, 40px) 20px;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
       }
 
       .nav-links.open {
@@ -385,22 +443,37 @@ import { AuthService } from '../../core/auth/auth.service';
       }
 
       .nav-links a {
-        padding: 10px 6px;
-        font-size: 1.35rem;
+        padding: 12px 6px;
+        font-size: 1.4rem;
+        border-bottom: 1px dashed rgba(107, 74, 50, .25);
+      }
+
+      .nav-links a:last-child {
+        border-bottom: 0;
       }
 
       .nav-links a.active::after {
-        left: 4px;
+        left: 6px;
         right: auto;
-        width: 70px;
+        width: 80px;
+        bottom: 2px;
       }
+    }
 
-      .user-profile {
-        display: none;
-      }
-
+    @media (max-width: 520px) {
       .navbar-container {
-        gap: 12px;
+        height: 72px;
+        gap: 10px;
+      }
+
+      .brand-text {
+        font-size: 1.45rem;
+      }
+
+      .btn-logout,
+      .btn-login {
+        padding: 6px 14px;
+        font-size: 1rem;
       }
     }
   `]

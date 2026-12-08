@@ -18,7 +18,9 @@ services:
   api:
     build: .
     container_name: oliveconnect-api-8092
-    expose: [ "8092" ]
+    #CHANGED EXPOSED TO PORTS
+    ports:
+      - "8092:8092"
     depends_on:
       - mongodb
     environment:
