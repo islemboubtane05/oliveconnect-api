@@ -400,10 +400,9 @@ export class Map implements AfterViewInit, OnDestroy {
   private initMap(): void {
     this.map = L.map('map', { scrollWheelZoom: false }).setView([34.7405, 10.7601], 12);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap · © CARTO',
-      maxZoom: 19
-    }).addTo(this.map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19  }).addTo(this.map);
 
     // Pin : goutte verte avec une olive au centre
     const pinIcon = L.divIcon({
