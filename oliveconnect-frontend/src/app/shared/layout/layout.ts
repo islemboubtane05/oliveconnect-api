@@ -150,7 +150,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
             <div class="user-profile">
               <span class="user-name">{{ userName }}</span>
-              <span class="user-role">{{ userRole }}</span>
+              <span class="user-role">{{ roleLabel() }}</span>
             </div>
 
             <button
@@ -405,7 +405,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
     /* ---- Écrans moyens : on garde tous les liens, on retire le nom ---- */
     @media (max-width: 1400px) {
-      .user-profile {
+      .user-role {
         display: none;
       }
     }
@@ -533,6 +533,20 @@ export class Layout implements OnInit, OnDestroy {
   }
 
   // Vérifie le rôle principal ou le sous-rôle du responsable.
+  // Texte affiché sous le nom (affichage uniquement).
+  roleLabel(): string {
+    const labels: Record<string, string> = {
+      AGRICULTEUR: 'Agriculteur',
+      ADMINISTRATEUR: 'Administrateur',
+      RESPONSABLE: 'Responsable',
+      RESPONSABLE_COLLECTE: 'Responsable de collecte',
+      RESPONSABLE_LOGISTIQUE: 'Responsable logistique',
+      RESPONSABLE_PRESSOIR: 'Responsable du pressoir',
+      CHEF_EQUIPE: 'Chef d’équipe'
+    };
+    return labels[this.userRole] ?? this.userRole;
+  }
+
   hasRole(roles: string[]): boolean {
 
     const primaryRole = this.authService.role();

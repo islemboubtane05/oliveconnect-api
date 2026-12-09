@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { catchError, forkJoin, of } from 'rxjs';
 import {
   Api,
   Declaration,
@@ -59,7 +60,7 @@ const avg = (l: number[]) => (l.length ? Math.round((l.reduce((s, n) => s + n, 0
         <form class="row end" (ngSubmit)="load()" novalidate>
           <label>
             Période
-            <input type="month" name="periode" [(ngModel)]="periode" placeholder="AAAA-MM" required />
+            <input type="month" name="periode" [(ngModel)]="periode" placeholder="AAAA-MM" autocomplete="off" required />
           </label>
 
           <label>
@@ -74,12 +75,16 @@ const avg = (l: number[]) => (l.length ? Math.round((l.reduce((s, n) => s + n, 0
 
           <label>
             Zone
-            <input type="text" name="zone" [(ngModel)]="zone" placeholder="Toutes les zones" />
+            <input type="text" name="kpi-zone" [(ngModel)]="zone" placeholder="Toutes les zones" autocomplete="off" autocapitalize="off" spellcheck="false" />
           </label>
 
           <button class="btn" type="submit" [disabled]="!periode.trim() || loading()">
             {{ loading() ? 'Chargement…' : 'Filtrer' }}
           </button>
+
+          @if (type || zone.trim()) {
+            <button class="btn ghost" type="button" (click)="resetFilters()">Retirer les filtres</button>
+          }
         </form>
       </section>
 
@@ -134,19 +139,61 @@ const avg = (l: number[]) => (l.length ? Math.round((l.reduce((s, n) => s + n, 0
         </div>
       } @else if (!loading()) {
 
-        <!-- Résultat vide : on explique pourquoi, au lieu de ne rien afficher -->
         <section class="card sand why">
-          <h2>Aucun indicateur pour cette période</h2>
-          <p class="sub">
-            Le serveur a répondu correctement, mais il n'a trouvé aucune donnée à calculer pour <b>{{ periode }}</b>.
-            Chaque indicateur a besoin de données précises :
-          </p>
-          <ul class="needs">
-            <li><b>Rendement</b> : des vergers dont le rendement actuel (kg/ha) est renseigné.</li>
-            <li><b>Délai de collecte</b> : des tournées qui démarrent dans le mois choisi, avec des déclarations rattachées.</li>
-            <li><b>Taux de remplissage</b> : des réceptions au pressoir dans le mois choisi, pour des tournées équipées de bennes avec une capacité.</li>
-          </ul>
-          <p class="hint">Essayez le mois où des tournées ont réellement eu lieu. Les graphiques « Activité » ci-dessous n'ont pas besoin de ces données.</p>
+          @if ((type || zone.trim()) && (unfiltered()?.length ?? 0) > 0) {
+
+            <!-- Le serveur a des résultats : ce sont les filtres qui les masquent -->
+            <h2>Vos filtres masquent {{ unfiltered()?.length }} indicateur(s)</h2>
+            <p class="sub">
+              Pour <b>{{ periode }}</b>, le serveur a bien des résultats, mais aucun ne correspond
+              @if (type) { au type <b>{{ typeLabel(type) }}</b> }
+              @if (type && zone.trim()) { et }
+              @if (zone.trim()) { à la zone <b>« {{ zone }} »</b> }.
+            </p>
+
+            @if (zonesDisponibles().length) {
+              <p class="hint">Zones disponibles :</p>
+              <div class="chips">
+                @for (z of zonesDisponibles(); track z) {
+                  <button class="chip" type="button" (click)="useZone(z)">{{ z }}</button>
+                }
+              </div>
+            }
+            <div class="row"><button class="btn" type="button" (click)="resetFilters()">Retirer les filtres</button></div>
+
+          } @else {
+
+            <!-- Aucune donnée, même sans filtre -->
+            <h2>Aucun indicateur pour cette période</h2>
+            <p class="sub">
+              Le serveur a répondu correctement, mais il n'a trouvé aucune donnée à calculer pour <b>{{ periode }}</b>.
+              Chaque indicateur a besoin de données précises :
+            </p>
+            <ul class="needs">
+              <li><b>Rendement</b> : des vergers dont le rendement actuel (kg/ha) est renseigné.</li>
+              <li><b>Délai de collecte</b> : des tournées qui démarrent dans le mois choisi, avec des déclarations rattachées.</li>
+              <li><b>Taux de remplissage</b> : des réceptions au pressoir dans le mois choisi, pour des tournées équipées de bennes avec une capacité.</li>
+            </ul>
+
+            <div class="row">
+              <button class="btn outline" type="button" (click)="probeMonths()" [disabled]="probing()">
+                {{ probing() ? 'Recherche…' : 'Chercher un mois avec des données' }}
+              </button>
+            </div>
+
+            @if (foundMonths(); as fm) {
+              @if (fm.length) {
+                <p class="hint">Mois qui contiennent des indicateurs :</p>
+                <div class="chips">
+                  @for (m of fm; track m.periode) {
+                    <button class="chip" type="button" (click)="setPeriode(m.periode)">{{ m.periode }} · {{ m.count }}</button>
+                  }
+                </div>
+              } @else {
+                <p class="error">Aucun résultat sur les 12 derniers mois : il manque des données côté serveur (voir la liste ci-dessus).</p>
+              }
+            }
+          }
         </section>
       }
 
@@ -222,7 +269,39 @@ const avg = (l: number[]) => (l.length ? Math.round((l.reduce((s, n) => s + n, 0
   styles: [
     UI_STYLES,
     `
-      .grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+      /* Chrome colorie en bleu les champs auto-remplis : on garde la couleur du papier. */
+      input:-webkit-autofill, input:-webkit-autofill:focus {
+        -webkit-box-shadow: 0 0 0 1000px #fffdf6 inset; -webkit-text-fill-color: var(--ink); font-family: var(--font-body);
+      }
+
+      /* ---- Mise en page autonome (même rendu quel que soit ui-styles.ts) ---- */
+      .page { max-width: 1180px; margin: 0 auto; padding: clamp(32px, 4vw, 56px) clamp(20px, 4vw, 48px) 110px; display: flex; flex-direction: column; gap: 40px; }
+      .page-head { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
+      .page-head h1 { display: block; width: fit-content; padding-bottom: 12px; position: relative; }
+      .page-head h1::after { content: ''; position: absolute; left: 0; bottom: 0; width: min(100%, 220px); height: 9px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 9' preserveAspectRatio='none'%3E%3Cpath d='M1 5C14 1 22 8 36 4S58 2 72 5 100 3 119 4' fill='none' stroke='%235a6b3a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") left / 100% 100% no-repeat; }
+      .note { display: block; width: fit-content; }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+      .tile { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; border-radius: 26px 18px 24px 16px / 18px 26px 16px 24px; background: var(--sage-soft); border: 1px solid rgba(107, 74, 50, .25); }
+      .tile:nth-child(2n) { background: var(--sand); }
+      .tile:nth-child(3n) { background: var(--paper-deep); }
+      .tile b { display: block; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 3rem); line-height: 1.05; color: var(--olive-deep); }
+      .tile span { font-family: var(--font-hand); font-size: 1.4rem; line-height: 1.1; color: var(--ink-soft); }
+      .card h2 { margin-bottom: 10px; }
+      .card .sub { margin-top: 0; margin-bottom: 14px; }
+      .chips { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 16px; }
+      .chip { padding: 6px 18px; border-radius: 999px; border: 1.3px solid rgba(107, 74, 50, .5); background: transparent; font-family: var(--font-display); font-style: italic; font-size: 1.1rem; cursor: pointer; color: var(--ink-soft); transition: background-color .2s; }
+      .chip:hover { background: var(--sage); }
+      .hint { font-family: var(--font-body); font-style: normal; font-size: .95rem; color: var(--muted); }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+      .row.end { align-items: flex-end; gap: 18px 22px; }
+      .spacer { flex: 1; }
+      form label { display: flex; flex-direction: column; gap: 8px; }
+      .why { display: flex; flex-direction: column; gap: 8px; }
+      .why .row { margin-top: 14px; }
+      .why .btn { margin-top: 6px; }
+
+      .grid { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 26px; }
       .grow { flex: 1; min-width: 220px; }
       .gauge-row { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
       .tiles.slim { margin: 16px 0 22px; }
@@ -249,6 +328,7 @@ export class Kpis {
   private auth = inject(AuthService);
 
   kpis = signal<Kpi[]>([]);
+  // Résultat du même mois SANS filtre (rempli seulement si le résultat filtré est vide).
   loading = signal(true);
   error = signal('');
 
@@ -303,6 +383,7 @@ export class Kpis {
       next: list => {
         this.kpis.set(list);
         this.loading.set(false);
+        this.diagnose(list);
       },
       error: () => {
         this.error.set(
@@ -310,6 +391,46 @@ export class Kpis {
         );
         this.loading.set(false);
       }
+    });
+  }
+
+  /* ---- Aide au diagnostic quand le serveur renvoie une liste vide ---- */
+  unfiltered = signal<Kpi[] | null>(null);
+  foundMonths = signal<{ periode: string; count: number }[] | null>(null);
+  probing = signal(false);
+
+  zonesDisponibles = computed<string[]>(() => [
+    ...new Set((this.unfiltered() ?? []).map(k => k.zone).filter((z): z is string => !!z))
+  ]);
+
+  // Si la liste est vide avec des filtres, on redemande sans filtre pour savoir qui est en cause.
+  private diagnose(list: Kpi[]): void {
+    this.foundMonths.set(null);
+    if (list.length) { this.unfiltered.set(null); return; }
+    if (!(this.type || this.zone.trim())) { this.unfiltered.set([]); return; }
+
+    this.api.getKpis(this.periode.trim()).subscribe({
+      next: all => this.unfiltered.set(all),
+      error: () => this.unfiltered.set(null)
+    });
+  }
+
+  resetFilters(): void { this.type = ''; this.zone = ''; this.load(); }
+  useZone(z: string): void { this.zone = z; this.load(); }
+  setPeriode(p: string): void { this.periode = p; this.load(); }
+
+  // Interroge les 12 derniers mois pour trouver ceux qui contiennent des indicateurs.
+  probeMonths(): void {
+    const months: string[] = [];
+    const now = new Date();
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+    this.probing.set(true);
+    forkJoin(months.map(p => this.api.getKpis(p).pipe(catchError(() => of([] as Kpi[]))))).subscribe(res => {
+      this.foundMonths.set(res.map((l, i) => ({ periode: months[i], count: l.length })).filter(x => x.count > 0));
+      this.probing.set(false);
     });
   }
 
@@ -339,6 +460,7 @@ export class Kpis {
       next: list => {
         this.kpis.set(list);
         this.loading.set(false);
+        this.diagnose(list);
       },
       error: () => {
         this.error.set(
