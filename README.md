@@ -17,7 +17,7 @@ Olive-collection cooperative platform connecting farmers, logistics/collection m
 ## 2. Clone & Configure
 
 ```bash
-git clone https://github.com/ChebbiAhmed20/oliveconnect.git
+git clone https://github.com/islemboubtane05/oliveconnect-api.git oliveconnect
 cd oliveconnect
 cp .env.example .env
 ```
