@@ -3,7 +3,8 @@
 Olive-collection cooperative platform connecting farmers, logistics/collection managers, press teams, and administrators (**Angular 19 + Spring Boot 3.4 / Java 17 + MongoDB 7.0**).
 
 - **Architecture & Diagrams:** [ARCHITECTURE.md](ARCHITECTURE.md)
-- **AI-Assisted Setup & Verification:** [SETUP_WITH_AI.md](SETUP_WITH_AI.md)
+- **Manual Setup Guide:** [SETUP.md](SETUP.md)
+- **Sample Data Setup:** [SETUP_DATA.md](SETUP_DATA.md)
 
 ---
 
