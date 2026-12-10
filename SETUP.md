@@ -18,7 +18,7 @@ Follow these steps to configure, build, run, and verify OliveConnect locally usi
 ## 2. Clone the Repository
 
 ```bash
-git clone https://github.com/ChebbiAhmed20/oliveconnect.git
+git clone https://github.com/islemboubtane05/oliveconnect-api.git oliveconnect
 cd oliveconnect
 ```
 
